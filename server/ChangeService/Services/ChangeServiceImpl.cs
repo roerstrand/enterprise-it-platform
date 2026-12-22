@@ -1,7 +1,7 @@
-using System.Text.Json;
 using Grpc.Core;
 using Microsoft.EntityFrameworkCore;
 using ChangeService.Data;
+using ChangeService.Dtos;
 using ChangeService.Grpc;
 using Grpc.Net.Client;
 
@@ -10,35 +10,12 @@ namespace ChangeService.Services;
 public class ChangeServiceImpl : ChangeService.Grpc.ChangeService.ChangeServiceBase
 {
     private readonly ChangeDbContext _db;
-    public ChangeServiceImpl(ChangeDbContext db)
+    private readonly IAuditEventRecorder _auditEventRecorder;
+
+    public ChangeServiceImpl(ChangeDbContext db, IAuditEventRecorder auditEventRecorder)
     {
         _db = db;
-    }
-
-    // Best-effort, precis som audit_client.py pa Python-sidan: en nere audit-service
-    // ska aldrig fa en change-mutation att misslyckas.
-    private static async Task RecordAuditEventAsync(int actorUserId, string actorEmail, string action, int entityId, object? before, object? after)
-    {
-        try
-        {
-            var auditServiceAddr = Environment.GetEnvironmentVariable("AUDIT_SERVICE_ADDR") ?? "localhost:50055";
-            using var channel = GrpcChannel.ForAddress($"http://{auditServiceAddr}");
-            var auditClient = new AuditService.Grpc.AuditService.AuditServiceClient(channel);
-            await auditClient.RecordAuditEventAsync(new AuditService.Grpc.RecordAuditEventRequest
-            {
-                ActorUserId = actorUserId,
-                ActorEmail = actorEmail ?? "",
-                Action = action,
-                EntityType = "change",
-                EntityId = entityId.ToString(),
-                BeforeJson = before is null ? "" : JsonSerializer.Serialize(before),
-                AfterJson = after is null ? "" : JsonSerializer.Serialize(after),
-            });
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine($"[ChangeServiceImpl] failed to record audit event ({action} change#{entityId}): {e.Message}");
-        }
+        _auditEventRecorder = auditEventRecorder;
     }
 
     private static ChangeResponse ToResponse(Models.Change change) => new()
@@ -63,8 +40,10 @@ public class ChangeServiceImpl : ChangeService.Grpc.ChangeService.ChangeServiceB
         _db.Changes.Add(change);
         await _db.SaveChangesAsync();
 
-        await RecordAuditEventAsync(request.ActorUserId, request.ActorEmail, "change.created", change.Id,
-            before: null, after: new { title = change.Title, riskLevel = change.RiskLevel, ciId = change.CiId, status = change.Status });
+        await _auditEventRecorder.RecordChangeEventAsync(new ChangeAuditEvent(
+            request.ActorUserId, request.ActorEmail, "change.created", change.Id,
+            Before: null,
+            After: new { title = change.Title, riskLevel = change.RiskLevel, ciId = change.CiId, status = change.Status }));
 
         return ToResponse(change);
     }
@@ -98,8 +77,10 @@ public class ChangeServiceImpl : ChangeService.Grpc.ChangeService.ChangeServiceB
         change.Status = "approved";
         await _db.SaveChangesAsync();
 
-        await RecordAuditEventAsync(request.ActorUserId, request.ActorEmail, "change.approved", change.Id,
-            before: new { status = previousStatus }, after: new { status = change.Status });
+        await _auditEventRecorder.RecordChangeEventAsync(new ChangeAuditEvent(
+            request.ActorUserId, request.ActorEmail, "change.approved", change.Id,
+            Before: new { status = previousStatus },
+            After: new { status = change.Status }));
 
         return ToResponse(change);
     }
