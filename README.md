@@ -69,6 +69,7 @@ Architecture decisions are documented as ARDs in `docs/ard/`, one per decision, 
 | [0018](docs/ard/0018-audit-service.md) | Audit Service — append-only event log shared across Python and C# | Accepted |
 | [0019](docs/ard/0019-terraform-azure-infrastructure.md) | Terraform-provisioned Azure infrastructure (start of the AKS migration) | Proposed |
 | [0020](docs/ard/0020-require-database-url.md) | Require DATABASE_URL instead of falling back to SQLite | Accepted |
+| [0021](docs/ard/0021-testcontainers-for-change-service-tests.md) | Testcontainers with PostgreSQL for Change Service tests | Accepted |
 
 New decision: copy the template, number it next in sequence, fill it in.
 
@@ -85,6 +86,13 @@ The Python backend lives in `server/` — steps 3, 4, 5 and 7 are run with `serv
 7. `cd server && python -m grpc_servers.audit_server` — Audit gRPC server (port 50055)
 8. `cd server && uvicorn main:app --reload` — starts FastAPI, web demo at `/demo` (port 8000)
 9. `cd angular-client && ng serve` — Angular client (port 4200)
+
+## Tests
+
+- Python: `cd server && uv run pytest`
+- Change Service: `dotnet test --project server/ChangeService.Tests` — runs against PostgreSQL in a container, so Docker must be running (ARD-0021)
+
+Both run in GitHub Actions on every pull request and on every push to `main`.
 
 ## Deployment status
 
