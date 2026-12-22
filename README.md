@@ -91,8 +91,9 @@ The Python backend lives in `server/` — steps 3, 4, 5 and 7 are run with `serv
 The platform is provisioned for Azure via Terraform (`terraform/main.tf`):
 resource group, Azure Container Registry, and an OIDC-federated identity for
 GitHub Actions (no stored secrets). A GitHub Actions workflow
-(`.github/workflows/build-and-push.yml`) builds and pushes all six service
-images to ACR on every push to `main`.
+(`.github/workflows/build-and-push.yml`) builds all six service images on every
+push to `main`, and pushes them to ACR when the repository variable
+`ACR_ENABLED` is `true`.
 
 **Not yet in Terraform:** the AKS cluster itself, and the ACR↔AKS pull-role
 wiring. The existing `k8s/` manifests currently target a local Docker Desktop
