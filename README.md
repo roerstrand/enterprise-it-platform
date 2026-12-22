@@ -71,6 +71,7 @@ Architecture decisions are documented as ARDs in `docs/ard/`, one per decision, 
 | [0020](docs/ard/0020-require-database-url.md) | Require DATABASE_URL instead of falling back to SQLite | Accepted |
 | [0021](docs/ard/0021-testcontainers-for-change-service-tests.md) | Testcontainers with PostgreSQL for Change Service tests | Accepted |
 | [0022](docs/ard/0022-transactional-outbox-for-domain-events.md) | Transactional outbox for domain events | Accepted |
+| [0023](docs/ard/0023-notification-service-in-rust.md) | Notification Service implemented in Rust | Accepted |
 
 New decision: copy the template, number it next in sequence, fill it in.
 
