@@ -27,7 +27,6 @@ impl ConfigurationItemCreatedEvent {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::ConfigurationItemCreatedEvent;
