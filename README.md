@@ -68,6 +68,7 @@ Architecture decisions are documented as ARDs in `docs/ard/`, one per decision, 
 | [0017](docs/ard/0017-incident-lifecycle-state-machine.md) | Incident lifecycle as an explicit state machine | Accepted |
 | [0018](docs/ard/0018-audit-service.md) | Audit Service — append-only event log shared across Python and C# | Accepted |
 | [0019](docs/ard/0019-terraform-azure-infrastructure.md) | Terraform-provisioned Azure infrastructure (start of the AKS migration) | Proposed |
+| [0020](docs/ard/0020-require-database-url.md) | Require DATABASE_URL instead of falling back to SQLite | Accepted |
 
 New decision: copy the template, number it next in sequence, fill it in.
 
@@ -76,7 +77,7 @@ New decision: copy the template, number it next in sequence, fill it in.
 The Python backend lives in `server/` — steps 3, 4, 5 and 7 are run with `server/` as the working directory.
 
 1. `docker compose up -d` — starts infrastructure: PostgreSQL (5433), Redis, RabbitMQ, Prometheus, Grafana, Jaeger, and nginx (port 80, proxies to FastAPI on 8000)
-2. A `.env` with `DATABASE_URL` must exist at the repo root (git-ignored, see ARD-0003)
+2. A `.env` with `DATABASE_URL` must exist at the repo root (git-ignored, see ARD-0003). Without it the gRPC servers and Alembic stop at startup (ARD-0020)
 3. `cd server && python -m grpc_servers.user_server` — Identity/User gRPC server (port 50051)
 4. `cd server && python -m grpc_servers.cmdb_server` — CMDB gRPC server (port 50052)
 5. `cd server && python -m grpc_servers.incident_server` — Incident gRPC server (port 50053)

@@ -11,12 +11,12 @@ load_dotenv()
 
 from sqlalchemy import create_engine
 
+from data.database_url import get_database_url
 from data.models.user_model import Base
 from data.models import team_model, ci_model, relationship_model, incident_model, incident_update_model
 
 def _sync_database_url() -> str:
-    url = os.getenv("DATABASE_URL", "sqlite:///./data/users.db")
-    return url.replace("postgresql+asyncpg://", "postgresql://")
+    return get_database_url().replace("postgresql+asyncpg://", "postgresql://")
 
 engine = create_engine(_sync_database_url())
 
