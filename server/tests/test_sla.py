@@ -63,7 +63,7 @@ def test_compute_sla_when_resolved_late_is_breached():
 def test_compute_sla_past_deadline_has_negative_remaining_time():
     assert compute_critical_sla(elapsed=16)["remaining_seconds"] == -60
 
-def test_get_sla_target_ingores_letter_case():
+def test_get_sla_target_ignores_letter_case():
     assert get_sla_target("CRITICAL") == get_sla_target("critical")
 
 @pytest.mark.parametrize("severity", ["urgent", "", None])
