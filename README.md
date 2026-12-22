@@ -101,7 +101,9 @@ resource group, Azure Container Registry, and an OIDC-federated identity for
 GitHub Actions (no stored secrets). A GitHub Actions workflow
 (`.github/workflows/build-and-push.yml`) builds all six service images on every
 push to `main`, and pushes them to ACR when the repository variable
-`ACR_ENABLED` is `true`.
+`ACR_ENABLED` is `true`. Terraform creates that variable and the `AZURE_*`
+variables on `apply` and removes them on `destroy`. It uses the login from
+`gh auth login`.
 
 **Not yet in Terraform:** the AKS cluster itself, and the ACR↔AKS pull-role
 wiring. The existing `k8s/` manifests currently target a local Docker Desktop
