@@ -1,3 +1,6 @@
+use serde::Deserialize;
+
+#[derive(Deserialize)]
 pub struct ConfigurationItemCreatedEvent {
     pub id: i64,
     pub name: String,
@@ -7,6 +10,10 @@ pub struct ConfigurationItemCreatedEvent {
 }
 
 impl ConfigurationItemCreatedEvent {
+    pub fn from_json(message: &[u8]) -> Result<Self, serde_json::Error> {
+        serde_json::from_slice(message)
+    }
+
     pub fn notification_text(&self) -> String {
         let text = format!(
             "New {} {} was added to {}",
@@ -15,10 +22,11 @@ impl ConfigurationItemCreatedEvent {
 
         match self.owner_user_id {
             Some(_) => text,
-            None => format!("{text} and has no owner")
+            None => format!("{text} and has no owner"),
         }
     }
 }
+
 
 #[cfg(test)]
 mod tests {
@@ -56,7 +64,7 @@ mod tests {
         );
     }
 
-       #[test]
+    #[test]
     fn from_json_with_owner_reads_all_fields() {
         let message = br#"{"id": 12, "name": "db-12", "ci_type": "database", "environment": "production", "owner_user_id": 1}"#;
 
