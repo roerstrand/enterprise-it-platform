@@ -55,4 +55,33 @@ mod tests {
             "New cache cache-01 was added to staging and has no owner"
         );
     }
+
+       #[test]
+    fn from_json_with_owner_reads_all_fields() {
+        let message = br#"{"id": 12, "name": "db-12", "ci_type": "database", "environment": "production", "owner_user_id": 1}"#;
+
+        let event = ConfigurationItemCreatedEvent::from_json(message).unwrap();
+
+        assert_eq!(event.id, 12);
+        assert_eq!(event.name, "db-12");
+        assert_eq!(event.ci_type, "database");
+        assert_eq!(event.environment, "production");
+        assert_eq!(event.owner_user_id, Some(1));
+    }
+
+    #[test]
+    fn from_json_with_null_owner_reads_none() {
+        let message = br#"{"id": 13, "name": "cache-01", "ci_type": "cache", "environment": "staging", "owner_user_id": null}"#;
+
+        let event = ConfigurationItemCreatedEvent::from_json(message).unwrap();
+
+        assert_eq!(event.owner_user_id, None);
+    }
+
+    #[test]
+    fn from_json_with_missing_fields_returns_error() {
+        let result = ConfigurationItemCreatedEvent::from_json(b"{}");
+
+        assert!(result.is_err());
+    }
 }
