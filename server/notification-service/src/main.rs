@@ -1,9 +1,14 @@
 mod configuration_item_created_event;
 
+use configuration_item_created_event::ConfigurationItemCreatedEvent;
+use futures_util::StreamExt;
 use std::env;
 use std::error::Error;
 
-use lapin::options::{ExchangeDeclareOptions, QueueBindOptions, QueueDeclareOptions};
+use lapin::options::{
+    BasicAckOptions, BasicConsumeOptions, BasicRejectOptions, ExchangeDeclareOptions,
+    QueueBindOptions, QueueDeclareOptions,
+};
 use lapin::types::FieldTable;
 use lapin::{Connection, ConnectionProperties, ExchangeKind};
 
@@ -54,6 +59,32 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .await?;
 
     println!("Queue {QUEUE} is ready");
+
+    let mut consumer = channel
+        .basic_consume(
+            QUEUE.into(),
+            "notification-service".into(),
+            BasicConsumeOptions::default(),
+            FieldTable::default(),
+        )
+        .await?;
+
+    while let Some(delivery) = consumer.next().await {
+        let delivery = delivery?;
+
+        match ConfigurationItemCreatedEvent::from_json(&delivery.data) {
+            Ok(event) => {
+                println!("{}", event.notification_text());
+                delivery.ack(BasicAckOptions::default()).await?;
+            }
+            Err(error) => {
+                eprintln!("Rejected unreadable message: {error}");
+                delivery
+                    .reject(BasicRejectOptions { requeue: false })
+                    .await?;
+            }
+        }
+    }
 
     Ok(())
 }

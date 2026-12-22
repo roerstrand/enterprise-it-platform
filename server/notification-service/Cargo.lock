@@ -1185,6 +1185,7 @@ dependencies = [
 name = "notification-service"
 version = "0.1.0"
 dependencies = [
+ "futures-util",
  "lapin",
  "serde",
  "serde_json",
