@@ -69,6 +69,7 @@ Architecture decisions are documented as ARDs in `docs/ard/`, one per decision, 
 | [0018](docs/ard/0018-audit-service.md) | Audit Service — append-only event log shared across Python and C# | Accepted |
 | [0019](docs/ard/0019-terraform-azure-infrastructure.md) | Terraform-provisioned Azure infrastructure (start of the AKS migration) | Proposed |
 | [0020](docs/ard/0020-require-database-url.md) | Require DATABASE_URL instead of falling back to SQLite | Accepted |
+| [0021](docs/ard/0021-testcontainers-for-change-service-tests.md) | Testcontainers with PostgreSQL for Change Service tests | Accepted |
 
 New decision: copy the template, number it next in sequence, fill it in.
 
