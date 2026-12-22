@@ -1,3 +1,25 @@
+pub struct ConfigurationItemCreatedEvent {
+    pub id: i64,
+    pub name: String,
+    pub ci_type: String,
+    pub environment: String,
+    pub owner_user_id: Option<i64>,
+}
+
+impl ConfigurationItemCreatedEvent {
+    pub fn notification_text(&self) -> String {
+        let text = format!(
+            "New {} {} was added to {}",
+            self.ci_type, self.name, self.environment
+        );
+
+        match self.owner_user_id {
+            Some(_) => text,
+            None => format!("{text} and has no owner")
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::ConfigurationItemCreatedEvent;
