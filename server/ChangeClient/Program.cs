@@ -13,7 +13,7 @@ var created = await client.CreateChangeAsync(new CreateChangeRequest
 });
 Console.WriteLine($"Created: id={created.Id}, status={created.Status}");
 
-var approved = await client.ApproveChangeAsync(new ChangeIdRequest { Id = created.Id });
+var approved = await client.ApproveChangeAsync(new ChangeActionRequest { Id = created.Id });
 Console.WriteLine($"Approved: id={approved.Id}, status={approved.Status}");
 
 var all = await client.ListChangesAsync(new Empty());
