@@ -87,6 +87,13 @@ The Python backend lives in `server/` — steps 3, 4, 5 and 7 are run with `serv
 8. `cd server && uvicorn main:app --reload` — starts FastAPI, web demo at `/demo` (port 8000)
 9. `cd angular-client && ng serve` — Angular client (port 4200)
 
+## Tests
+
+- Python: `cd server && uv run pytest`
+- Change Service: `dotnet test --project server/ChangeService.Tests` — runs against PostgreSQL in a container, so Docker must be running (ARD-0021)
+
+Both run in GitHub Actions on every pull request and on every push to `main`.
+
 ## Deployment status
 
 The platform is provisioned for Azure via Terraform (`terraform/main.tf`):
