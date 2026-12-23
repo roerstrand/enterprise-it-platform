@@ -1,51 +1,98 @@
 # enterprise-it-platform
 
-FastAPI-based microservice demo with gRPC as the internal data contract and PostgreSQL as the database.
+An IT service management platform with incidents, changes, a configuration database (CMDB) and an audit log. It is built as gRPC microservices in Python and C#, with an Angular client.
 
-## Screenshots
+![Operations dashboard in the light theme](docs/screenshots/dashboard.jpg)
 
-![Operations dashboard](docs/screenshots/dashboard.png)
+**For a reviewer, good places to start:**
+
+| Topic | Where |
+|-------|-------|
+| Role checks and the HTTP gateway | `server/routers/demo.py`, `server/auth/` |
+| Incident lifecycle and SLA rules, free of framework code | `server/domain/` |
+| Calls across services and languages | `server/grpc_servers/`, `server/ChangeService/Services/ChangeServiceImpl.cs`, contracts in `server/protos/` |
+| Tests against a real PostgreSQL | `server/ChangeService.Tests/` |
+| Angular theme, glass cards and session handling | `angular-client/src/styles/`, `angular-client/src/app/shared/`, `angular-client/src/app/auth/` |
+| Why it is built this way | [Architecture decisions](#architecture-decision-records-ard) |
 
 <details>
 <summary>More screenshots</summary>
 
-**Incidents list** — severity/status badges, SLA state
-![Incidents list](docs/screenshots/incidents-list.png)
+The screenshots show sample data.
 
-**Incident detail** — AI-generated summary and AI-suggested severity/status (local LLM via Foundry Local)
-![Incident detail](docs/screenshots/incident-detail.png)
+**Dashboard, dark theme**
+![Operations dashboard in the dark theme](docs/screenshots/dashboard-dark.jpg)
 
-**Configuration Items** — CMDB, owner resolved via a cross-service gRPC call
-![Configuration Items](docs/screenshots/ci-items.png)
+**Incidents**: status, severity, SLA state and assignee
+![Incident list](docs/screenshots/incidents-list.jpg)
 
-**Audit log** — append-only event log, admin-only
-![Audit log](docs/screenshots/audit-log.png)
+**Incident details**: summary and suggestions from a local language model (Foundry Local), which a person accepts or ignores
+![Incident details](docs/screenshots/incident-detail.jpg)
+![Incident details in the dark theme](docs/screenshots/incident-detail-dark.jpg)
+
+**Configuration items**
+![Configuration items](docs/screenshots/ci-items.jpg)
+
+**Configuration item details**: data gathered from the CMDB, Incident, Change and Audit services
+![Configuration item details](docs/screenshots/ci-detail.jpg)
+
+**Changes**
+![Changes](docs/screenshots/changes.jpg)
+
+**Audit log**: append-only, for administrators
+![Audit log](docs/screenshots/audit-log.jpg)
+
+**Login**
+![Login page](docs/screenshots/login.jpg)
+
+**Phone**
+
+<img src="docs/screenshots/mobile.jpg" alt="Dashboard on a phone" width="300">
 
 </details>
 
 ## Architecture
 
-See `docs/ard/` for all architecture decisions (ARDs). Summary:
+```mermaid
+flowchart LR
+    Client[Angular client] -->|HTTP and JWT| Gateway[FastAPI gateway]
+    Gateway -->|gRPC| User[User Service<br/>Python]
+    Gateway -->|gRPC| Cmdb[CMDB Service<br/>Python]
+    Gateway -->|gRPC| Incident[Incident Service<br/>Python]
+    Gateway -->|gRPC| Change[Change Service<br/>C# / .NET]
+    Gateway -->|gRPC| Audit[Audit Service<br/>Python]
+    Incident -->|gRPC| Cmdb
+    Change -->|gRPC| Cmdb
+    Cmdb -->|gRPC| User
+    Incident -.->|summary| Llm[Local language model]
+    Cmdb -.->|cache| Redis[(Redis)]
+    Cmdb -.->|events| Rabbit[(RabbitMQ)]
+```
 
-- Layered architecture: router → service → repository → model (ARD-0002)
-- PostgreSQL as the production database, run locally via Docker Compose (ARD-0001, ARD-0003)
-- All data access happens via gRPC, no REST CRUD (ARD-0005)
-- Web demo at `/demo` talks gRPC to `grpc_servers/user_server.py`, with a strict CSP (ARD-0004)
-- JWT login via gRPC (ARD-0006)
-- CMDB Service (`grpc_servers/cmdb_server.py`) manages Configuration Items over gRPC (ARD-0007)
-- Incident Service (`grpc_servers/incident_server.py`) manages incidents over gRPC, enriches with CI/owner data from the CMDB service
-- Change Service is implemented in C#/.NET — the platform's first polyglot service (ARD-0009)
-- Audit Service (`grpc_servers/audit_server.py`) is an append-only event log shared by every mutating service (Python and C#), queried read-only by Admins via `/demo/api/audit` (ARD-0018)
-- JWT auth with roles (admin/operator/viewer) is enforced server-side per endpoint (ARD-0016); the Angular client only hides/disables actions it has no permission for
-- Incident status follows a strict forward-only lifecycle (open → in_progress → resolved → closed, ARD-0017)
-- Observability via Prometheus + Grafana: FastAPI exposes `/metrics`, each gRPC server exposes its own metrics port (ARD-0008)
-- nginx reverse-proxies port 80 to the FastAPI app on port 8000; gRPC between services stays internal, never exposed through nginx
-- Redis used for read-through caching in the CMDB service (ARD-0013); RabbitMQ publishes CI domain events (ARD-0014); both are best-effort — a broker/cache outage never fails a mutation whose database write already succeeded (ARD-0015)
-- Azure infrastructure (resource group, Container Registry, secretless OIDC identity for GitHub Actions) is provisioned via Terraform, the first step of an AKS migration (ARD-0019)
+All five services store their data in one PostgreSQL database. The CMDB, Incident and Change services also record events in the Audit Service, which is left out of the diagram.
+
+- **Contracts:** all calls between services use gRPC, with shared `.proto` files. The FastAPI gateway is the only HTTP entry point for the client (ARD-0005).
+- **Layers in the Python services:** gRPC server → repository → model, with rules in `server/domain/`. ARD-0002 describes the principle.
+- **Access:** JWT login with the roles admin, operator and viewer, checked on the server for each endpoint. The client only hides what a role cannot use (ARD-0006, ARD-0016).
+- **Incident lifecycle:** strictly forward, open → in progress → resolved → closed (ARD-0017).
+- **Audit:** an append-only log shared by the Python and C# services (ARD-0018).
+- **Failures:** Redis and RabbitMQ are optional at runtime. An outage never fails a change that is already saved (ARD-0013, ARD-0014, ARD-0015).
+- **Observability:** Prometheus metrics from the gateway and the Python services, Grafana, and OpenTelemetry traces in Jaeger (ARD-0008).
+- **Client:** Angular 21 with Material, light and dark theme (ARD-0025), and WCAG 2.2 level AAA as the accessibility target (ARD-0026).
+
+## Repository layout
+
+| Folder | Content |
+|--------|---------|
+| `angular-client/` | Angular client |
+| `server/` | Python services, FastAPI gateway, Change Service in C# and the shared `.proto` files |
+| `k8s/` | Kubernetes manifests for a local cluster |
+| `terraform/` | Azure resource group, container registry and GitHub Actions identity |
+| `docs/ard/` | Architecture decisions |
 
 ## Architecture Decision Records (ARD)
 
-Architecture decisions are documented as ARDs in `docs/ard/`, one per decision, numbered `000X-title.md`. Template: `docs/ard/0001-template.md`.
+One file per decision, numbered `000X-title.md`.
 
 | ARD | Title | Status |
 |-----|-------|--------|
@@ -70,45 +117,81 @@ Architecture decisions are documented as ARDs in `docs/ard/`, one per decision, 
 | [0019](docs/ard/0019-terraform-azure-infrastructure.md) | Terraform-provisioned Azure infrastructure (start of the AKS migration) | Proposed |
 | [0020](docs/ard/0020-require-database-url.md) | Require DATABASE_URL instead of falling back to SQLite | Accepted |
 | [0021](docs/ard/0021-testcontainers-for-change-service-tests.md) | Testcontainers with PostgreSQL for Change Service tests | Accepted |
+| [0025](docs/ard/0025-glass-card-design-system.md) | Glass card design system for the Angular client | Accepted |
+| [0026](docs/ard/0026-wcag-aaa-as-accessibility-target.md) | WCAG 2.2 level AAA as the accessibility target | Accepted |
 
-New decision: copy the template, number it next in sequence, fill it in.
+New decision: copy the [template](docs/ard/0001-template.md), number it next in sequence and fill it in.
 
 ## Running locally
 
-The Python backend lives in `server/` — steps 3, 4, 5 and 7 are run with `server/` as the working directory.
+Requires Docker, [uv](https://docs.astral.sh/uv/), .NET 10 with `dotnet-ef`, and Node.js 24.
 
-1. `docker compose up -d` — starts infrastructure: PostgreSQL (5433), Redis, RabbitMQ, Prometheus, Grafana, Jaeger, and nginx (port 80, proxies to FastAPI on 8000)
-2. A `.env` with `DATABASE_URL` must exist at the repo root (git-ignored, see ARD-0003). Without it the gRPC servers and Alembic stop at startup (ARD-0020)
-3. `cd server && python -m grpc_servers.user_server` — Identity/User gRPC server (port 50051)
-4. `cd server && python -m grpc_servers.cmdb_server` — CMDB gRPC server (port 50052)
-5. `cd server && python -m grpc_servers.incident_server` — Incident gRPC server (port 50053)
-6. `dotnet run --project server/ChangeService` — Change Service, C#/.NET gRPC server (port 50054, ARD-0009)
-7. `cd server && python -m grpc_servers.audit_server` — Audit gRPC server (port 50055)
-8. `cd server && uvicorn main:app --reload` — starts FastAPI, web demo at `/demo` (port 8000)
-9. `cd angular-client && ng serve` — Angular client (port 4200)
+1. Create `.env` in the repository root. The services stop at startup without `DATABASE_URL` (ARD-0020).
+
+   ```
+   DATABASE_URL=postgresql+asyncpg://devuser:devpass@localhost:5433/microservices
+   SECRET_KEY=<a long random string>
+   ```
+
+2. Start PostgreSQL, Redis, RabbitMQ, Prometheus, Grafana, Jaeger and nginx:
+
+   ```
+   docker compose up -d
+   ```
+
+3. Create the tables:
+
+   ```
+   cd server
+   uv run alembic upgrade head
+   dotnet ef database update --project ChangeService
+   ```
+
+4. Start each service in its own terminal, from `server/`:
+
+   | Service | Command | Port |
+   |---------|---------|------|
+   | User | `uv run python -m grpc_servers.user_server` | 50051 |
+   | CMDB | `uv run python -m grpc_servers.cmdb_server` | 50052 |
+   | Incident | `uv run python -m grpc_servers.incident_server` | 50053 |
+   | Change | `dotnet run --project ChangeService` | 50054 |
+   | Audit | `uv run python -m grpc_servers.audit_server` | 50055 |
+   | Gateway | `uv run uvicorn main:app --reload` | 8000 |
+
+5. Optional: add sample data with `uv run python -m scripts.seed_demo_data`. **It empties the tables first.** The script lists the test users and their password.
+
+6. Start the client and open `http://localhost:4200`:
+
+   ```
+   cd angular-client
+   npm ci
+   npm start
+   ```
+
+Incident summaries need a language model that runs in Foundry Local. Everything else works without it.
 
 ## Tests
 
-- Python: `cd server && uv run pytest`
-- Change Service: `dotnet test --project server/ChangeService.Tests` — runs against PostgreSQL in a container, so Docker must be running (ARD-0021)
+| Part | Command |
+|------|---------|
+| Python | `cd server && uv run pytest` |
+| Change Service | `dotnet test --project server/ChangeService.Tests` (needs Docker, ARD-0021) |
+| Angular client | `cd angular-client && npm test -- --watch=false` |
 
-Both run in GitHub Actions on every pull request and on every push to `main`.
+All three run in GitHub Actions on every pull request and on every push to `main`. The Angular job also builds the client.
 
 ## Deployment status
 
-The platform is provisioned for Azure via Terraform (`terraform/main.tf`):
-resource group, Azure Container Registry, and an OIDC-federated identity for
-GitHub Actions (no stored secrets). A GitHub Actions workflow
-(`.github/workflows/build-and-push.yml`) builds all six service images on every
-push to `main`, and pushes them to ACR when the repository variable
-`ACR_ENABLED` is `true`. Terraform creates that variable and the `AZURE_*`
-variables on `apply` and removes them on `destroy`. It uses the login from
-`gh auth login`.
+Nothing is running in Azure by default. The resources are removed with `terraform destroy` between sessions to avoid cost.
 
-**Not yet in Terraform:** the AKS cluster itself, and the ACR↔AKS pull-role
-wiring. The existing `k8s/` manifests currently target a local Docker Desktop
-cluster (`:local` image tags, `imagePullPolicy: Never`) and would need
-updating to reference ACR-hosted images before an AKS deploy.
+- **In Terraform:** the resource group, Azure Container Registry, and an identity for GitHub Actions that needs no stored secrets (ARD-0019).
+- **In GitHub Actions:** all six service images are built on every push to `main`. They are pushed to the registry only when the variable `ACR_ENABLED` is `true`. Terraform creates that variable and the `AZURE_*` variables, and uses the login from `gh auth login`.
+- **Not in Terraform:** the AKS cluster and its access to the registry. The manifests in `k8s/` target a local Docker Desktop cluster and use local images.
 
-Azure resources are torn down (`terraform destroy`) between sessions to avoid
-idle cost — nothing is running in Azure by default.
+## Known limitations
+
+- The services share one PostgreSQL instance, and the Python services share one schema.
+- RabbitMQ events are published after the database commit, so an event can be lost if the broker is down at that moment.
+- Role changes in the User Service are not recorded in the audit log.
+- The Angular client has no production address for the gateway yet (`environment.prod.ts`).
+- Accessibility is checked with automated tools. A review with screen reader users has not been done.
