@@ -1,0 +1,27 @@
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.help-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.help-list li + li,
+.term-list div + div {
+  margin-top: 12px;
+}
+
+.term-list {
+  margin: 0;
+}
+
+.term-list dt {
+  font-weight: 600;
+}
+
+.term-list dd {
+  margin: 2px 0 0;
+}

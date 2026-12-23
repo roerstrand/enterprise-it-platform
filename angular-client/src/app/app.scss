@@ -17,6 +17,7 @@
   position: sticky;
   top: 0;
   height: 100dvh;
+  overflow-y: auto;
   background: radial-gradient(120% 40% at 0% 0%, var(--nav-tint), transparent 70%), var(--nav-bg);
   border-right: 1px solid var(--nav-edge);
   color: var(--nav-ink);
@@ -55,12 +56,14 @@
   gap: 10px;
   // 3px mindre padding-left än höger/topp/botten - kompenserar för den 3px
   // vänsterkant (border-left) den aktiva länken får, så texten inte hoppar sidledes
+  min-height: 44px;
+  box-sizing: border-box;
   padding: 8px 10px 8px 7px;
   border-left: 3px solid transparent;
   border-radius: 6px;
   color: var(--nav-ink);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 500;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -76,9 +79,9 @@
   color: #fff;
 }
 
-.sidebar-link:focus-visible {
-  outline: 2px solid var(--nav-accent);
-  outline-offset: -2px;
+.sidebar :focus-visible {
+  outline-color: var(--nav-accent) !important;
+  outline-offset: -3px;
 }
 
 // routerLinkActive="active" sätter den här klassen på länken vars route matchar aktuell URL.
@@ -120,7 +123,7 @@
 }
 
 .sidebar-user-email {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: #fff;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -128,7 +131,7 @@
 }
 
 .sidebar-user-role {
-  font-size: 11px;
+  font-size: 0.8125rem;
   color: var(--nav-ink);
   text-transform: capitalize;
 }
@@ -145,6 +148,7 @@
     align-items: center;
     width: 100%;
     height: auto;
+    overflow-y: visible;
     padding: 8px 12px 6px;
     border-right: 0;
     border-bottom: 1px solid var(--nav-edge);
@@ -175,7 +179,6 @@
 
   .sidebar-link {
     flex: 0 0 auto;
-    min-height: 28px;
     border-left: 0;
     border-bottom: 3px solid transparent;
     padding: 8px 10px 5px;

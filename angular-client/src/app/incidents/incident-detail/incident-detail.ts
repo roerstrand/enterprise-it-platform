@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { DatePipe, TitleCasePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,6 +17,8 @@ import { User } from '../../users/user';
 import { ChangeService } from '../../changes/change.service';
 import { Change } from '../../changes/change';
 import { AuthService } from '../../auth/auth.service';
+import { ReadableLabelPipe } from '../../shared/readable-label/readable-label.pipe';
+import { FocusInvalidFieldDirective } from '../../shared/forms/focus-invalid-field.directive';
 import { GlassCardDirective } from '../../shared/glass-card/glass-card.directive';
 
 // Måste spegla server/domain/incident_lifecycle.py ALLOWED_TRANSITIONS - enforcement sker
@@ -33,9 +35,8 @@ const ALLOWED_TRANSITIONS: Record<string, string[]> = {
     imports: [
         ReactiveFormsModule,
         RouterLink,
-        TitleCasePipe,
         DatePipe,
-        GlassCardDirective,
+        ReadableLabelPipe, FocusInvalidFieldDirective, GlassCardDirective,
         MatCardModule,
         MatIconModule,
         MatButtonModule,
@@ -167,10 +168,11 @@ export class IncidentDetail implements OnInit {
     // Utan denna: backendens 409 (t.ex. ogiltig lifecycle-övergång) svaldes helt tyst -
     // knappen såg ut att inte göra något alls, ingen felindikation någonstans.
     private showError(err: { error?: { detail?: string } }, fallback: string): void {
-        this.snackBar.open(err?.error?.detail || fallback, 'Dismiss', { duration: 5000 });
+        this.snackBar.open(err?.error?.detail || fallback, 'Dismiss');
     }
 
     protected onTransitionTo(status: string): void {
+        if (!confirm(`Mark incident ${this.incidentId} as ${status.replace('_', ' ')}? This cannot be undone.`)) return;
         this.incidentService.updateStatus(this.incidentId, status).subscribe({
             next: () => this.load(),
             error: (err) => this.showError(err, 'Could not update status.'),
@@ -241,6 +243,7 @@ export class IncidentDetail implements OnInit {
     }
 
     protected onUnlinkChange(changeId: number): void {
+        if (!confirm(`Unlink change ${changeId} from this incident?`)) return;
         this.incidentService.unlinkChange(this.incidentId, changeId).subscribe({
             next: () => this.load(),
             error: (err) => this.showError(err, 'Could not unlink change.'),

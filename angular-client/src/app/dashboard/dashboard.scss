@@ -51,14 +51,14 @@
 }
 
 .stat-label {
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: var(--ink-muted);
 }
 
 .detail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
 }
 
@@ -79,28 +79,27 @@
 }
 
 .breakdown-count {
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--ink-muted);
 }
 
 .recent-list li {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
 .recent-title {
   flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--link);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 
   &:hover {
-    opacity: 0.75;
+    text-decoration-thickness: 2px;
   }
 }
 
@@ -110,7 +109,7 @@
 }
 
 .recent-date {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--ink-muted);
   white-space: nowrap;
 }

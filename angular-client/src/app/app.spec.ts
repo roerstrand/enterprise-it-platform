@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 
@@ -9,7 +10,7 @@ describe('App', () => {
   const render = async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideHttpClient()],
     }).compileComponents();
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
@@ -29,7 +30,7 @@ describe('App', () => {
 
     const page = await render();
 
-    expect(page.querySelector('.sidebar-nav')?.textContent).toContain('Audit Log');
+    expect(page.querySelector('.sidebar-nav')?.textContent).toContain('Audit log');
   });
 
   it('should hide the audit log link as viewer', async () => {
@@ -37,7 +38,7 @@ describe('App', () => {
 
     const page = await render();
 
-    expect(page.querySelector('.sidebar-nav')?.textContent).not.toContain('Audit Log');
+    expect(page.querySelector('.sidebar-nav')?.textContent).not.toContain('Audit log');
   });
 
   it('should switch to dark theme from the theme button', async () => {
