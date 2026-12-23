@@ -1,29 +1,9 @@
 // Samma layout-mönster som incidents/incident-detail/incident-detail.scss - duplicerad lokalt,
 // se kommentaren där för varför (samma skäl som .form-card/.table-card i styles.scss)
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ink-muted);
-  text-decoration: none;
-  font-size: 13px;
-  width: fit-content;
-
-  &:hover {
-    color: var(--ink);
-  }
-
-  mat-icon {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-  }
-}
-
 .detail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
 }
 
@@ -36,13 +16,13 @@
 
 .field-list dt {
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
 .field-list dd {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
 .recent-list {
@@ -55,23 +35,21 @@
 }
 
 .recent-list li {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  flex-wrap: wrap;
+  font-size: 0.9375rem;
 }
 
 .recent-title {
   flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--link);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 
   &:hover {
-    opacity: 0.75;
+    text-decoration-thickness: 2px;
   }
 }
 
@@ -82,7 +60,7 @@
 
 .muted {
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 
 .timeline {
@@ -101,32 +79,51 @@
 
 .timeline-meta {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--ink-muted);
+}
+
+a.timeline-author {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
 }
 
 .timeline-author {
   font-weight: 600;
   color: var(--ink);
-  text-decoration: none;
 
   &:hover {
-    opacity: 0.75;
+    text-decoration-thickness: 2px;
   }
 }
 
 .timeline-text {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 0.9375rem;
   display: flex;
   gap: 6px;
 }
 
 .timeline-text.mono {
   font-family: 'Roboto Mono', monospace;
-  font-size: 11px;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+@media (max-width: 520px) {
+  .field-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .field-list dd + dt {
+    margin-top: 10px;
+  }
 }

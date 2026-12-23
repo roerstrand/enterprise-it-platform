@@ -1,0 +1,46 @@
+<div class="page">
+  <h1 class="page-title"><mat-icon aria-hidden="true">help</mat-icon>Help</h1>
+
+  <mat-card class="detail-card" appGlassCard="window-desk">
+    <mat-card-header><h2 mat-card-title>Using the application</h2></mat-card-header>
+    <mat-card-content>
+      <ul class="help-list">
+        <li>Fields marked with a star (*) have to be filled in. A message under the field says what is missing.</li>
+        <li>Deleting, approving and changing a role ask for a confirmation first.</li>
+        <li>A session lasts 30 minutes. A message appears two minutes before it ends, and it can be extended without losing entered text.</li>
+        <li>The theme button switches between light and dark colours.</li>
+        <li>Everything can be used with a keyboard. Tab moves forward, Shift and Tab moves back, and Enter or Space activates.</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="detail-grid">
+    <mat-card class="detail-card" appGlassCard="white-facade">
+      <mat-card-header><h2 mat-card-title>Words and abbreviations</h2></mat-card-header>
+      <mat-card-content>
+        <dl class="term-list">
+          @for (item of terms; track item.term) {
+            <div>
+              <dt>{{ item.term }}</dt>
+              <dd>{{ item.meaning }}</dd>
+            </div>
+          }
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="detail-card" appGlassCard="glass-pavilion">
+      <mat-card-header><h2 mat-card-title>Statuses</h2></mat-card-header>
+      <mat-card-content>
+        <dl class="term-list">
+          @for (item of statuses; track item.term) {
+            <div>
+              <dt>{{ item.term }}</dt>
+              <dd>{{ item.meaning }}</dd>
+            </div>
+          }
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

@@ -1,12 +1,17 @@
 <div class="page">
-  <a routerLink="/incidents" class="back-link"><mat-icon aria-hidden="true">arrow_back</mat-icon>Back to incidents</a>
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li><a routerLink="/incidents">Incidents</a></li>
+      <li aria-current="page">Incident details</li>
+    </ol>
+  </nav>
 
   @if (loading()) {
     <div class="loading-container">
-      <mat-spinner diameter="40" />
+      <mat-spinner diameter="40" aria-label="Loading" />
     </div>
   } @else if (notFound()) {
-    <p class="empty-state">Incident not found.</p>
+    <h1 class="page-title">Incident not found.</h1>
   } @else if (incident(); as incident) {
     <h1 class="page-title">
       <mat-icon aria-hidden="true">report_problem</mat-icon>
@@ -16,15 +21,15 @@
     <div class="detail-grid">
       <mat-card class="detail-card" appGlassCard="office-towers">
         <mat-card-header>
-          <mat-card-title>Overview</mat-card-title>
+          <h2 mat-card-title>Overview</h2>
         </mat-card-header>
         <mat-card-content>
           <dl class="field-list">
             <dt>Status</dt>
-            <dd><span [class]="statusClass(incident.status)">{{ incident.status }}</span></dd>
+            <dd><span [class]="statusClass(incident.status)">{{ incident.status | readableLabel }}</span></dd>
 
             <dt>Severity</dt>
-            <dd><span [class]="severityClass(incident.severity)">{{ incident.severity }}</span></dd>
+            <dd><span [class]="severityClass(incident.severity)">{{ incident.severity | readableLabel }}</span></dd>
 
             <dt>Description</dt>
             <dd>{{ incident.description }}</dd>
@@ -35,7 +40,7 @@
               · {{ incident.ci_type }} · {{ incident.ci_environment }}
             </dd>
 
-            <dt>CI owner</dt>
+            <dt>Owner</dt>
             <dd>{{ incident.owner_name || '—' }} @if (incident.owner_email) { ({{ incident.owner_email }}) }</dd>
 
             <dt>Assignee</dt>
@@ -52,7 +57,7 @@
 
       <mat-card class="detail-card" appGlassCard="circuit-board">
         <mat-card-header>
-          <mat-card-title>AI assistance</mat-card-title>
+          <h2 mat-card-title>AI assistance</h2>
         </mat-card-header>
         <mat-card-content>
           <dl class="field-list">
@@ -63,9 +68,9 @@
             <dd>
               @if (incident.ai_suggested_severity) {
                 <span class="actions-cell">
-                  {{ incident.ai_suggested_severity }}
+                  {{ incident.ai_suggested_severity | readableLabel }}
                   @if (authService.canManage()) {
-                    <button mat-button (click)="onAcceptSeverity()">Accept</button>
+                    <button mat-button (click)="onAcceptSeverity()" aria-label="Accept suggested severity">Accept</button>
                   }
                 </span>
               } @else {
@@ -77,9 +82,9 @@
             <dd>
               @if (incident.ai_suggested_status) {
                 <span class="actions-cell">
-                  {{ incident.ai_suggested_status }}
+                  {{ incident.ai_suggested_status | readableLabel }}
                   @if (authService.canManage()) {
-                    <button mat-button (click)="onAcceptStatus()">Accept</button>
+                    <button mat-button (click)="onAcceptStatus()" aria-label="Accept suggested status">Accept</button>
                   }
                 </span>
               } @else {
@@ -92,12 +97,12 @@
 
       <mat-card class="detail-card" appGlassCard="glass-pavilion">
         <mat-card-header>
-          <mat-card-title>SLA</mat-card-title>
+          <h2 mat-card-title>SLA</h2>
         </mat-card-header>
         <mat-card-content>
           <dl class="field-list">
             <dt>State</dt>
-            <dd><span [class]="slaClass(incident.sla.state)">{{ incident.sla.state }}</span></dd>
+            <dd><span [class]="slaClass(incident.sla.state)">{{ incident.sla.state | readableLabel }}</span></dd>
 
             <dt>Response deadline</dt>
             <dd>
@@ -128,7 +133,7 @@
       @if (authService.canManage()) {
         <mat-card class="detail-card" appGlassCard="window-desk">
           <mat-card-header>
-            <mat-card-title>Assignment</mat-card-title>
+            <h2 mat-card-title>Assignment</h2>
           </mat-card-header>
           <mat-card-content>
             <form [formGroup]="assigneeForm" (ngSubmit)="onAssigneeSubmit()" class="severity-form">
@@ -150,16 +155,16 @@
       @if (authService.canManage()) {
         <mat-card class="detail-card" appGlassCard="solar-panels">
           <mat-card-header>
-            <mat-card-title>Lifecycle</mat-card-title>
+            <h2 mat-card-title>Lifecycle</h2>
           </mat-card-header>
           <mat-card-content>
             @if (nextStatuses().length === 0) {
-              <p class="empty-state">No further transitions ({{ incident.status }} is terminal).</p>
+              <p class="empty-state" role="status">No further transitions ({{ incident.status }} is terminal).</p>
             } @else {
               <div class="transition-buttons">
                 @for (status of nextStatuses(); track status) {
                   <button mat-raised-button color="primary" (click)="onTransitionTo(status)">
-                    Mark as {{ status | titlecase }}
+                    Mark as {{ status | readableLabel }}
                   </button>
                 }
               </div>
@@ -170,11 +175,12 @@
                 <mat-label>Severity</mat-label>
                 <mat-select formControlName="severity">
                   @for (level of severities; track level) {
-                    <mat-option [value]="level">{{ level | titlecase }}</mat-option>
+                    <mat-option [value]="level">{{ level | readableLabel }}</mat-option>
                   }
                 </mat-select>
+                <mat-error>Choose a severity.</mat-error>
               </mat-form-field>
-              <button mat-button type="submit" [disabled]="severityForm.invalid">Update severity</button>
+              <button mat-button type="submit">Update severity</button>
             </form>
           </mat-card-content>
         </mat-card>
@@ -184,15 +190,16 @@
     @if (authService.canManage()) {
       <mat-card class="detail-card" appGlassCard="office-corridor">
         <mat-card-header>
-          <mat-card-title>Add update</mat-card-title>
+          <h2 mat-card-title>Add update</h2>
         </mat-card-header>
         <mat-card-content>
           <form [formGroup]="updateForm" (ngSubmit)="onUpdateSubmit()" class="form-grid-inline">
             <mat-form-field appearance="outline">
               <mat-label>Update text</mat-label>
               <input matInput formControlName="text" placeholder="The issue has been fixed." />
+              <mat-error>Enter the update text.</mat-error>
             </mat-form-field>
-            <button mat-raised-button color="primary" type="submit" [disabled]="updateForm.invalid">
+            <button mat-raised-button color="primary" type="submit">
               Add update
             </button>
           </form>
@@ -202,19 +209,19 @@
 
     <mat-card class="detail-card" appGlassCard="white-facade">
       <mat-card-header>
-        <mat-card-title>Linked changes</mat-card-title>
+        <h2 mat-card-title>Linked changes</h2>
       </mat-card-header>
       <mat-card-content>
         @if (linkedChanges().length === 0) {
-          <p class="empty-state">No changes linked to this incident.</p>
+          <p class="empty-state" role="status">No changes linked to this incident.</p>
         } @else {
           <ul class="recent-list">
             @for (change of linkedChanges(); track change.id) {
               <li>
                 <a [routerLink]="['/changes', change.id]" class="recent-title">#{{ change.id }} {{ change.title }}</a>
-                <span class="chip">{{ change.status }}</span>
+                <span class="chip">{{ change.status | readableLabel }}</span>
                 @if (authService.canManage()) {
-                  <button mat-button color="warn" (click)="onUnlinkChange(change.id)">Unlink</button>
+                  <button mat-button color="warn" (click)="onUnlinkChange(change.id)" [attr.aria-label]="'Unlink change ' + change.id">Unlink</button>
                 }
               </li>
             }
@@ -230,28 +237,32 @@
                   <mat-option [value]="change.id">#{{ change.id }} {{ change.title }}</mat-option>
                 }
               </mat-select>
+              <mat-error>Choose a change.</mat-error>
             </mat-form-field>
-            <button mat-button type="submit" [disabled]="linkChangeForm.invalid">Link</button>
+            <button mat-button type="submit">Link</button>
           </form>
 
           <form [formGroup]="newChangeForm" (ngSubmit)="onNewChangeSubmit()" class="form-grid link-change-form">
             <mat-form-field appearance="outline">
               <mat-label>New change title</mat-label>
               <input matInput formControlName="title" placeholder="Increase db-01 disk size" />
+              <mat-error>Enter a title.</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline" class="field-narrow">
               <mat-label>Risk level</mat-label>
               <mat-select formControlName="riskLevel">
                 @for (level of riskLevels; track level) {
-                  <mat-option [value]="level">{{ level | titlecase }}</mat-option>
+                  <mat-option [value]="level">{{ level | readableLabel }}</mat-option>
                 }
               </mat-select>
+              <mat-error>Choose a risk level.</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline" class="field-full">
               <mat-label>Description</mat-label>
               <input matInput formControlName="description" />
+              <mat-error>Enter a description.</mat-error>
             </mat-form-field>
-            <button mat-raised-button color="primary" type="submit" class="grid-cell-end" [disabled]="newChangeForm.invalid">
+            <button mat-raised-button color="primary" type="submit" class="grid-cell-end">
               Create &amp; link change
             </button>
           </form>
@@ -261,11 +272,11 @@
 
     <mat-card class="detail-card" appGlassCard="earth-clouds">
       <mat-card-header>
-        <mat-card-title>History</mat-card-title>
+        <h2 mat-card-title>History</h2>
       </mat-card-header>
       <mat-card-content>
         @if (updates().length === 0) {
-          <p class="empty-state">No updates yet.</p>
+          <p class="empty-state" role="status">No updates yet.</p>
         } @else {
           <ul class="timeline">
             @for (update of updates(); track update.id) {

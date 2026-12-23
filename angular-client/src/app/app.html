@@ -1,5 +1,6 @@
 <!-- Ingen sidebar på login-sidan - @if styr hela app-shell-layouten utifrån inloggat läge -->
 @if (authService.isAuthenticated()) {
+  <a href="#main" class="skip-link" (click)="onSkipToMain($event)">Skip to main content</a>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-brand">
@@ -7,35 +8,39 @@
         <span>Enterprise IT</span>
       </div>
 
-      <nav class="sidebar-nav">
-        <a routerLink="/dashboard" routerLinkActive="active" class="sidebar-link">
+      <nav class="sidebar-nav" aria-label="Main">
+        <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link">
           <mat-icon aria-hidden="true">dashboard</mat-icon>
           <span>Dashboard</span>
         </a>
         @if (authService.isAdmin()) {
-          <a routerLink="/users" routerLinkActive="active" class="sidebar-link">
+          <a routerLink="/users" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link">
             <mat-icon aria-hidden="true">group</mat-icon>
             <span>Users</span>
           </a>
         }
-        <a routerLink="/cis" routerLinkActive="active" class="sidebar-link">
+        <a routerLink="/cis" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link">
           <mat-icon aria-hidden="true">dns</mat-icon>
-          <span>Configuration Items</span>
+          <span>Configuration items</span>
         </a>
-        <a routerLink="/incidents" routerLinkActive="active" class="sidebar-link">
+        <a routerLink="/incidents" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link">
           <mat-icon aria-hidden="true">report_problem</mat-icon>
           <span>Incidents</span>
         </a>
-        <a routerLink="/changes" routerLinkActive="active" class="sidebar-link">
+        <a routerLink="/changes" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link">
           <mat-icon aria-hidden="true">build</mat-icon>
           <span>Changes</span>
         </a>
         @if (authService.isAdmin()) {
-          <a routerLink="/audit" routerLinkActive="active" class="sidebar-link">
+          <a routerLink="/audit" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link">
             <mat-icon aria-hidden="true">fact_check</mat-icon>
-            <span>Audit Log</span>
+            <span>Audit log</span>
           </a>
         }
+        <a routerLink="/help" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link">
+          <mat-icon aria-hidden="true">help</mat-icon>
+          <span>Help</span>
+        </a>
       </nav>
 
       <div class="sidebar-user">
@@ -58,10 +63,12 @@
       </div>
     </aside>
 
-    <main class="app-main">
+    <main id="main" #main class="app-main" tabindex="-1">
       <router-outlet />
     </main>
   </div>
 } @else {
-  <router-outlet />
+  <main id="main" #main tabindex="-1">
+    <router-outlet />
+  </main>
 }

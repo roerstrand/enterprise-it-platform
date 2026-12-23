@@ -4,7 +4,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSelectModule } from '@angular/material/select';
+import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { UserService } from './user.service';
 import { User } from './user';
 import { Role } from '../auth/current-user';
@@ -47,11 +47,18 @@ export class UsersList implements OnInit {
         });
     }
 
-    protected onRoleChange(user: User, role: Role): void {
+    protected onRoleChange(user: User, role: Role, roleSelect: MatSelect): void {
         this.error.set(null);
+        if (!confirm(`Change the role of ${user.name} to ${role}?`)) {
+            roleSelect.value = user.role;
+            return;
+        }
         this.userService.updateRole(user.id, role).subscribe({
             next: () => this.loadUsers(),
-            error: () => this.error.set(`Failed to update role for ${user.name}. Reverting`)
+            error: () => {
+                roleSelect.value = user.role;
+                this.error.set(`Could not change the role of ${user.name}. The role is unchanged.`);
+            },
         });
     }
 }

@@ -1,5 +1,4 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
@@ -21,6 +20,9 @@ import { CI } from '../cis/ci';
 import { UserService } from '../users/user.service';
 import { User } from '../users/user';
 import { AuthService } from '../auth/auth.service';
+import { ReadableLabelPipe } from '../shared/readable-label/readable-label.pipe';
+import { CalendarHeader } from '../shared/calendar-header/calendar-header';
+import { FocusInvalidFieldDirective } from '../shared/forms/focus-invalid-field.directive';
 import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 // Alla filterfält som lever i URL:ens query params - en bokmärkt/delad länk återskapar exakt samma vy.
@@ -52,12 +54,11 @@ function toIsoOrUndefined(value: Date | string | null): string | undefined {
         MatInputModule,
         MatSelectModule,
         MatButtonModule,
-        GlassCardDirective,
+        ReadableLabelPipe, FocusInvalidFieldDirective, GlassCardDirective,
         MatCardModule,
         MatIconModule,
         MatPaginatorModule,
         MatDatepickerModule,
-        TitleCasePipe
     ],
     templateUrl: './incidents-list.html',
     styleUrl: './incidents-list.scss'
@@ -76,13 +77,14 @@ export class IncidentsList implements OnInit {
     // ai_suggested_severity + ai_suggested_status slås ihop till en kolumn (ai_suggestions) i
     // .html - två separata kolumner tog för mycket bredd för hur sällan/kort innehållet är
     protected readonly displayedColumns = [
-      'id', 'title', 'status', 'severity', 'assignee', 'sla', 'ai_suggestions', 'ai_summary', 'actions'
+      'id', 'title', 'status', 'severity', 'sla', 'assignee', 'actions', 'ai_suggestions', 'ai_summary'
     ];
 
     // Backend validerar mot exakt dessa värden (server/domain/incident_lifecycle.py:SEVERITIES),
     // lagras alltid lowercase - se severity-selecten i .html
     protected readonly severities = ['low', 'medium', 'high', 'critical'];
     protected readonly statuses = ['open', 'in_progress', 'resolved', 'closed'];
+    protected readonly calendarHeader = CalendarHeader;
     protected readonly slaStates = ['on_track', 'at_risk', 'breached', 'met'];
 
     // null = inget under redigering, annars id:t för raden vars edit-formulär ska visas
@@ -253,7 +255,7 @@ export class IncidentsList implements OnInit {
     // Utan denna: backendens 400/409-fel (t.ex. ogiltig lifecycle-övergång) svaldes helt tyst -
     // knappen såg ut att inte göra något alls, ingen felindikation någonstans.
     private showError(err: { error?: { detail?: string } }, fallback: string): void {
-        this.snackBar.open(err?.error?.detail || fallback, 'Dismiss', { duration: 5000 });
+        this.snackBar.open(err?.error?.detail || fallback, 'Dismiss');
     }
 
     protected onCreateSubmit(): void {
@@ -352,7 +354,8 @@ export class IncidentsList implements OnInit {
             return;
         }
         this.incidentService.delete(incidentId).subscribe({
-            next: () => this.loadIncidents()
+            next: () => this.loadIncidents(),
+            error: (err) => this.showError(err, 'Could not delete incident.'),
         });
     }
 

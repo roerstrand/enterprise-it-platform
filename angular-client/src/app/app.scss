@@ -17,9 +17,10 @@
   position: sticky;
   top: 0;
   height: 100dvh;
-  background: radial-gradient(120% 40% at 0% 0%, rgba(90, 150, 230, 0.22), transparent 70%), #0f1724;
-  border-right: 1px solid rgba(190, 215, 255, 0.1);
-  color: #cbd2dc;
+  overflow-y: auto;
+  background: radial-gradient(120% 40% at 0% 0%, var(--nav-tint), transparent 70%), var(--nav-bg);
+  border-right: 1px solid var(--nav-edge);
+  color: var(--nav-ink);
   display: flex;
   flex-direction: column;
   padding: 20px 12px;
@@ -37,7 +38,7 @@
 }
 
 .sidebar-brand mat-icon {
-  color: #a9c8ff;
+  color: var(--nav-accent);
   font-size: 20px;
   width: 20px;
   height: 20px;
@@ -55,12 +56,14 @@
   gap: 10px;
   // 3px mindre padding-left än höger/topp/botten - kompenserar för den 3px
   // vänsterkant (border-left) den aktiva länken får, så texten inte hoppar sidledes
+  min-height: 44px;
+  box-sizing: border-box;
   padding: 8px 10px 8px 7px;
   border-left: 3px solid transparent;
   border-radius: 6px;
-  color: #a9b6c9;
+  color: var(--nav-ink);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 500;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -76,9 +79,9 @@
   color: #fff;
 }
 
-.sidebar-link:focus-visible {
-  outline: 2px solid #a9c8ff;
-  outline-offset: -2px;
+.sidebar :focus-visible {
+  outline-color: var(--nav-accent) !important;
+  outline-offset: -3px;
 }
 
 // routerLinkActive="active" sätter den här klassen på länken vars route matchar aktuell URL.
@@ -86,7 +89,7 @@
 // - matchar hur t.ex. VS Code/GitHub markerar aktivt nav-val i en enterprise-kontext.
 .sidebar-link.active {
   background-color: rgba(255, 255, 255, 0.07);
-  border-left-color: #a9c8ff;
+  border-left-color: var(--nav-accent);
   color: #fff;
 }
 
@@ -108,7 +111,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 
   button {
-    color: #a9b6c9;
+    color: var(--nav-ink);
   }
 }
 
@@ -120,7 +123,7 @@
 }
 
 .sidebar-user-email {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: #fff;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -128,8 +131,8 @@
 }
 
 .sidebar-user-role {
-  font-size: 11px;
-  color: #a9b6c9;
+  font-size: 0.8125rem;
+  color: var(--nav-ink);
   text-transform: capitalize;
 }
 
@@ -145,9 +148,10 @@
     align-items: center;
     width: 100%;
     height: auto;
+    overflow-y: visible;
     padding: 8px 12px 6px;
     border-right: 0;
-    border-bottom: 1px solid rgba(190, 215, 255, 0.14);
+    border-bottom: 1px solid var(--nav-edge);
   }
 
   .sidebar-brand {
@@ -175,7 +179,6 @@
 
   .sidebar-link {
     flex: 0 0 auto;
-    min-height: 28px;
     border-left: 0;
     border-bottom: 3px solid transparent;
     padding: 8px 10px 5px;
@@ -183,6 +186,6 @@
   }
 
   .sidebar-link.active {
-    border-bottom-color: #a9c8ff;
+    border-bottom-color: var(--nav-accent);
   }
 }

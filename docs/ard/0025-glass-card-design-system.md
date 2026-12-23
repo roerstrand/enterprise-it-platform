@@ -16,7 +16,7 @@ Every content card is a translucent glass surface with a photo that fades out do
 - `src/styles/_glass.scss` holds the glass surface, the photo layer and the light sweep.
 - `GlassCardDirective` (`appGlassCard="photo-name"`) adds the photo layer, loads the photo when the card is near the viewport, and moves a soft light with the mouse. Photo names are a TypeScript union, so a misspelled name fails the build.
 
-`ThemeService` stores the chosen theme and follows the system setting until a choice is made. Tables use a denser glass than other cards. Animation is disabled with `prefers-reduced-motion`.
+The light beige theme is the default, whatever the system setting is, and `ThemeService` stores the choice when the user switches. Photos are only used behind content cards. Buttons and other clickable tiles have a solid surface. Tables use a denser glass than other cards. Animation is disabled with `prefers-reduced-motion`.
 
 ## Alternatives considered
 - **Attribute directive with global tokens** — chosen; works on Material cards and plain links, keeps templates unchanged, and a view opts in with one attribute.

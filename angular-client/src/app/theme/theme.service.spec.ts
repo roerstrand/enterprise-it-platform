@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
@@ -7,11 +8,19 @@ describe('ThemeService', () => {
         delete document.documentElement.dataset['theme'];
     });
 
-    it('should start in light theme when nothing is stored and the system has no dark preference', () => {
+    it('should start in light theme when nothing is stored', () => {
         const themeService = TestBed.inject(ThemeService);
 
         expect(themeService.isDark()).toBe(false);
         expect(document.documentElement.dataset['theme']).toBe('light');
+    });
+
+    it('should start in light theme when nothing is stored and the system prefers dark', () => {
+        vi.stubGlobal('matchMedia', () => ({ matches: true }));
+
+        expect(TestBed.inject(ThemeService).theme()).toBe('light');
+
+        vi.unstubAllGlobals();
     });
 
     it('should restore the stored theme', () => {
