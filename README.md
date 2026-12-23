@@ -79,7 +79,7 @@ The five gRPC services store their data in one PostgreSQL database. The CMDB, In
 - **Incident lifecycle:** strictly forward, open → in progress → resolved → closed (ARD-0017).
 - **Audit:** an append-only log shared by the Python and C# services (ARD-0018).
 - **Failures:** Redis and RabbitMQ are optional at runtime. An outage never fails a change that is already saved (ARD-0013, ARD-0014, ARD-0015).
-- **Observability:** Prometheus metrics from the gateway and the Python services, Grafana, and OpenTelemetry traces in Jaeger (ARD-0008).
+- **Observability:** Prometheus metrics from the gateway and the Python services, found through the Kubernetes API in the cluster (ARD-0027), and OpenTelemetry traces of the calls between the Python services in Jaeger (ARD-0008).
 - **Client:** Angular 21 with Material, light and dark theme (ARD-0025), and WCAG 2.2 level AAA as the accessibility target (ARD-0026).
 
 ## Repository layout
@@ -124,6 +124,7 @@ One file per decision, numbered `000X-title.md`.
 | [0024](docs/ard/0024-own-schema-for-notification-service.md) | Own PostgreSQL schema for the Notification Service | Accepted |
 | [0025](docs/ard/0025-glass-card-design-system.md) | Glass card design system for the Angular client | Accepted |
 | [0026](docs/ard/0026-wcag-aaa-as-accessibility-target.md) | WCAG 2.2 level AAA as the accessibility target | Accepted |
+| [0027](docs/ard/0027-prometheus-discovery-through-kubernetes.md) | Prometheus finds services through the Kubernetes API | Accepted |
 
 New decision: copy the [template](docs/ard/0001-template.md), number it next in sequence and fill it in.
 
@@ -207,5 +208,6 @@ Nothing is running in Azure by default. The resources are removed with `terrafor
 - The services share one PostgreSQL instance, and the Python services share one schema.
 - RabbitMQ events are published after the database commit, so an event can be lost if the broker is down at that moment. An outbox is decided but not built (ARD-0022).
 - Role changes in the User Service are not recorded in the audit log.
+- Grafana starts without data sources or dashboards. The Change Service and the Notification Service have no metrics or traces yet, and traces do not include the gateway.
 - The Angular client has no production address for the gateway yet (`environment.prod.ts`).
 - Accessibility is checked with automated tools. A review with screen reader users has not been done.

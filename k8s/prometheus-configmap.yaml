@@ -4,19 +4,33 @@ metadata:
   name: prometheus-config
 data:
   prometheus.yml: |
-    global: 
+    global:
       scrape_interval: 15s
 
     scrape_configs:
+      - job_name: "grpc_services"
+        kubernetes_sd_configs:
+          - role: endpointslice
+            namespaces:
+              own_namespace: true
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_endpointslice_port_name]
+            action: keep
+            regex: metrics
+          - source_labels: [__meta_kubernetes_service_name]
+            target_label: service_name
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
       - job_name: "fastapi"
-        static_configs:
-          - targets: ["host.docker.internal:8000"]
-      - job_name: "user_server"
-        static_configs:
-          - targets: ["host.docker.internal:9101"]
-      - job_name: "cmdb_server"
-        static_configs:
-          - targets: ["host.docker.internal:9102"]
-      - job_name: "incident_server"
-        static_configs:
-          - targets: ["host.docker.internal:9103"]
+        kubernetes_sd_configs:
+          - role: endpointslice
+            namespaces:
+              own_namespace: true
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name, __meta_kubernetes_endpointslice_port]
+            action: keep
+            regex: fastapi;8000
+          - source_labels: [__meta_kubernetes_service_name]
+            target_label: service_name
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
