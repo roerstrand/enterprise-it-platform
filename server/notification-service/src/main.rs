@@ -11,6 +11,7 @@ use lapin::options::{
 };
 use lapin::types::FieldTable;
 use lapin::{Connection, ConnectionProperties, ExchangeKind};
+use sqlx::postgres::PgPoolOptions;
 
 const EXCHANGE: &str = "cmdb_events";
 const ROUTING_KEY: &str = "ci.created";
@@ -18,6 +19,12 @@ const QUEUE: &str = "notification_service.ci_created";
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
+    let database_url = env::var("DATABASE_URL")?;
+    let database_pool = PgPoolOptions::new().connect(&database_url).await?;
+    sqlx::migrate!().run(&database_pool).await?;
+
+    println!("Database is ready");
+
     let rabbitmq_url = env::var("RABBITMQ_URL")?;
     let connection = Connection::connect(&rabbitmq_url, ConnectionProperties::default()).await?;
 

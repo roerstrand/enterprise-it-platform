@@ -8,4 +8,5 @@ futures-util = "0.3.34"
 lapin = "4.13.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+sqlx = { version = "0.9.1", features = ["postgres", "runtime-tokio", "uuid", "sqlx-toml"] }
 tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
