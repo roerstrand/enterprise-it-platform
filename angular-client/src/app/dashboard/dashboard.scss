@@ -35,7 +35,16 @@
   flex-direction: column;
   gap: 6px;
   padding: 18px 20px;
+  border: 1px solid var(--field-outline);
+  border-radius: 14px;
+  background-color: var(--surface-raised);
+  color: var(--ink);
   text-decoration: none;
+  box-shadow: 0 2px 6px var(--glass-shadow-near);
+}
+
+.stat-tile:hover {
+  background-color: var(--option-active);
 }
 
 .stat-tile--warn .stat-value {
