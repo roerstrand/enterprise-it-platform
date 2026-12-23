@@ -48,4 +48,15 @@ describe('App', () => {
 
     expect(document.documentElement.dataset['theme']).toBe('dark');
   });
+
+  it('should move focus to the main content from the skip link', async () => {
+    localStorage.setItem('auth_token', tokenFor('viewer'));
+    const page = await render();
+    document.body.append(page);
+
+    (page.querySelector('.skip-link') as HTMLAnchorElement).click();
+
+    expect(document.activeElement?.tagName).toBe('MAIN');
+    page.remove();
+  });
 });
