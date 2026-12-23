@@ -6,10 +6,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CIService } from '../ci.service';
 import { CIDetail } from '../ci-detail';
+import { GlassCardDirective } from '../../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-ci-detail',
-    imports: [RouterLink, DatePipe, JsonPipe, MatCardModule, MatIconModule, MatProgressSpinnerModule],
+    imports: [RouterLink, DatePipe, JsonPipe, GlassCardDirective, MatCardModule, MatIconModule, MatProgressSpinnerModule],
     templateUrl: './ci-detail.html',
     styleUrl: './ci-detail.scss',
 })

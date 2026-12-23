@@ -2,7 +2,7 @@
   <h1 class="page-title"><mat-icon aria-hidden="true">build</mat-icon>Changes</h1>
 
   @if (authService.canManage()) {
-    <mat-card class="form-card form-card--wide">
+    <mat-card class="form-card form-card--wide" appGlassCard="solar-panels">
       <mat-card-header>
         <mat-card-title>Create change</mat-card-title>
       </mat-card-header>
@@ -44,7 +44,7 @@
     </mat-card>
   }
 
-  <mat-card class="table-card">
+  <mat-card class="table-card" appGlassCard="glass-pavilion">
     @if (loading()) {
       <div class="loading-container">
         <mat-spinner diameter="40" />

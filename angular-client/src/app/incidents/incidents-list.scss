@@ -35,7 +35,7 @@
 }
 
 .muted {
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--ink-muted);
 }
 
 // En rad per AI-förslag (severity/status) i den kombinerade AI-kolumnen
@@ -57,7 +57,7 @@
   // annars trycks etikett och värde ihop utan synligt mellanrum
   flex: 0 0 auto;
   width: 58px;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--ink-muted);
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
@@ -68,4 +68,10 @@
   padding: 0 6px;
   font-size: 11px;
   min-width: 0;
+}
+
+@media (max-width: 1200px) {
+  .table-scroll table {
+    min-width: 1180px;
+  }
 }

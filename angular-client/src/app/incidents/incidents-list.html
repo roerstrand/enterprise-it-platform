@@ -2,7 +2,7 @@
   <h1 class="page-title"><mat-icon aria-hidden="true">report_problem</mat-icon>Incidents</h1>
 
   @if (authService.canManage()) {
-  <mat-card class="form-card form-card--wide">
+  <mat-card class="form-card form-card--wide" appGlassCard="window-desk">
     <mat-card-header>
       <mat-card-title>Create incident</mat-card-title>
     </mat-card-header>
@@ -46,7 +46,7 @@
     </mat-card-content>
   </mat-card>
 
-  <mat-card class="form-card form-card--secondary">
+  <mat-card class="form-card form-card--secondary" appGlassCard="office-corridor">
     <mat-card-header>
       <mat-card-title>Add update</mat-card-title>
     </mat-card-header>
@@ -73,7 +73,7 @@
   }
 
   @if (editingId() !== null) {
-    <mat-card class="form-card form-card--wide">
+    <mat-card class="form-card form-card--wide" appGlassCard="meeting-room">
       <mat-card-header>
         <mat-card-title>Edit incident {{ editingId() }}</mat-card-title>
       </mat-card-header>
@@ -118,7 +118,7 @@
     </mat-card>
   }
 
-  <mat-card class="form-card form-card--wide">
+  <mat-card class="form-card form-card--wide" appGlassCard="white-facade">
     <mat-card-header>
       <mat-card-title>Filter</mat-card-title>
     </mat-card-header>
@@ -222,7 +222,7 @@
   </mat-card>
 
   @if (viewingUpdatesId() !== null) {
-    <mat-card class="form-card form-card--wide">
+    <mat-card class="form-card form-card--wide" appGlassCard="glass-pavilion">
       <mat-card-header>
         <mat-card-title>Updates for incident {{ viewingUpdatesId() }}</mat-card-title>
       </mat-card-header>
@@ -240,7 +240,7 @@
     </mat-card>
   }
 
-  <mat-card class="table-card">
+  <mat-card class="table-card" appGlassCard="office-towers">
     @if (loading()) {
       <div class="loading-container">
         <mat-spinner diameter="40" />

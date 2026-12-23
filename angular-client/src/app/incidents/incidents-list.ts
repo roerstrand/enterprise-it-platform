@@ -21,6 +21,7 @@ import { CI } from '../cis/ci';
 import { UserService } from '../users/user.service';
 import { User } from '../users/user';
 import { AuthService } from '../auth/auth.service';
+import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 // Alla filterfält som lever i URL:ens query params - en bokmärkt/delad länk återskapar exakt samma vy.
 const FILTER_KEYS = ['status', 'severity', 'assignee', 'ciId', 'slaState', 'search', 'createdAfter', 'createdBefore', 'sortBy', 'sortDir'] as const;
@@ -51,6 +52,7 @@ function toIsoOrUndefined(value: Date | string | null): string | undefined {
         MatInputModule,
         MatSelectModule,
         MatButtonModule,
+        GlassCardDirective,
         MatCardModule,
         MatIconModule,
         MatPaginatorModule,
