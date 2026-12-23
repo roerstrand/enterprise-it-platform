@@ -1,0 +1,38 @@
+html {
+  --mat-form-field-outlined-container-shape: var(--control-radius);
+  --mat-form-field-outlined-outline-color: light-dark(#6d7d93, #8496ae);
+  --mat-form-field-outlined-label-text-color: var(--ink-muted);
+  --mat-form-field-outlined-input-text-color: var(--ink);
+  --mat-form-field-outlined-input-text-placeholder-color: var(--ink-muted);
+  --mat-table-background-color: transparent;
+  --mat-table-row-item-outline-color: var(--hairline);
+  --mat-paginator-container-background-color: transparent;
+  --mat-button-text-container-shape: var(--control-radius);
+  --mat-button-filled-container-shape: var(--control-radius);
+  --mat-button-protected-container-shape: var(--control-radius);
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  border-radius: var(--control-radius);
+  background-color: var(--field-fill);
+}
+
+.mat-mdc-raised-button.mat-primary:not(:disabled) {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    background-color: var(--accent-hover);
+  }
+}
+
+.mat-mdc-button.mat-mdc-button:not(:disabled) {
+  color: var(--link);
+}
+
+.mat-mdc-button.mat-mdc-button.mat-warn:not(:disabled) {
+  color: var(--danger);
+}

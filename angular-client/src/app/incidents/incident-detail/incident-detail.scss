@@ -5,13 +5,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--ink-muted);
   text-decoration: none;
   font-size: 13px;
   width: fit-content;
 
   &:hover {
-    color: var(--mat-sys-on-surface);
+    color: var(--ink);
   }
 
   mat-icon {
@@ -21,30 +21,10 @@
   }
 }
 
-// Samma kort-utseende som .form-card/.table-card i styles.scss (dämpad skugga, tunn kant),
-// duplicerad lokalt istället för att döpa om till .form-card i hela mallen
-.detail-card {
-  --mdc-elevated-card-container-elevation: none;
-  --mat-card-title-text-size: 15px;
-  --mat-card-title-text-weight: 600;
-  border: 1px solid rgba(16, 24, 40, 0.08);
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-}
-
-.detail-card mat-card-header {
-  padding: 12px 16px 0;
-}
-
-.detail-card mat-card-content {
-  padding: 8px 16px 14px;
-}
-
 .detail-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 16px;
-  align-items: start;
 }
 
 .field-list {
@@ -55,7 +35,7 @@
 }
 
 .field-list dt {
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--ink-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -70,7 +50,7 @@
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  color: #c62828;
+  color: var(--danger);
 }
 
 .transition-buttons {
@@ -82,8 +62,20 @@
 
 .severity-form {
   display: flex;
-  align-items: end;
+  align-items: center;
   gap: 12px;
+
+  button {
+    flex: 0 0 auto;
+  }
+
+  mat-form-field {
+    flex: 1 1 auto;
+  }
+}
+
+.form-grid-inline {
+  grid-template-columns: 1fr auto;
 }
 
 .timeline {
@@ -96,7 +88,7 @@
 }
 
 .timeline-item {
-  border-left: 2px solid var(--mat-sys-outline-variant, #d9dee6);
+  border-left: 2px solid var(--hairline);
   padding-left: 12px;
 }
 
@@ -104,7 +96,7 @@
   display: flex;
   gap: 8px;
   font-size: 12px;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--ink-muted);
 }
 
 .timeline-author {
@@ -134,7 +126,7 @@
 
 .recent-title {
   flex: 1 1 auto;
-  color: var(--mat-sys-primary);
+  color: var(--link);
   text-decoration: none;
 
   &:hover {
@@ -145,5 +137,17 @@
 .link-change-form {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid rgba(16, 24, 40, 0.08);
+  border-top: 1px solid var(--hairline);
+}
+
+@media (min-width: 1320px) {
+  .detail-grid > .detail-card:first-child {
+    grid-row: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid-inline {
+    grid-template-columns: 1fr;
+  }
 }

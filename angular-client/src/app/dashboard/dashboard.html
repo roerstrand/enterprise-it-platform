@@ -1,36 +1,38 @@
 <div class="page">
-  <h1 class="page-title"><mat-icon aria-hidden="true">dashboard</mat-icon>Operations Dashboard</h1>
-
   @if (loading()) {
+    <h1 class="page-title"><mat-icon aria-hidden="true">dashboard</mat-icon>Operations Dashboard</h1>
     <div class="loading-container">
       <mat-spinner diameter="40" />
     </div>
   } @else {
-    <div class="stat-grid">
-      <a routerLink="/incidents" class="stat-tile">
-        <span class="stat-value">{{ openIncidentsCount() }}</span>
-        <span class="stat-label">Open incidents</span>
-      </a>
-      <a routerLink="/incidents" class="stat-tile stat-tile--warn">
-        <span class="stat-value">{{ highCriticalCount() }}</span>
-        <span class="stat-label">High / Critical incidents</span>
-      </a>
-      <a routerLink="/incidents" [queryParams]="{ sla_state: 'breached' }" class="stat-tile stat-tile--warn">
-        <span class="stat-value">{{ slaBreachedCount() }}</span>
-        <span class="stat-label">SLA breached</span>
-      </a>
-      <a routerLink="/cis" class="stat-tile">
-        <span class="stat-value">{{ totalCisCount() }}</span>
-        <span class="stat-label">Configuration items</span>
-      </a>
-      <a routerLink="/changes" class="stat-tile">
-        <span class="stat-value">{{ recentChangesCount() }}</span>
-        <span class="stat-label">Changes</span>
-      </a>
-    </div>
+    <section class="photo-section dashboard-overview">
+      <h1 class="page-title"><mat-icon aria-hidden="true">dashboard</mat-icon>Operations Dashboard</h1>
+      <div class="stat-grid">
+        <a routerLink="/incidents" class="stat-tile" appGlassCard>
+          <span class="stat-value">{{ openIncidentsCount() }}</span>
+          <span class="stat-label">Open incidents</span>
+        </a>
+        <a routerLink="/incidents" class="stat-tile stat-tile--warn" appGlassCard>
+          <span class="stat-value">{{ highCriticalCount() }}</span>
+          <span class="stat-label">High / Critical incidents</span>
+        </a>
+        <a routerLink="/incidents" [queryParams]="{ sla_state: 'breached' }" class="stat-tile stat-tile--warn" appGlassCard>
+          <span class="stat-value">{{ slaBreachedCount() }}</span>
+          <span class="stat-label">SLA breached</span>
+        </a>
+        <a routerLink="/cis" class="stat-tile" appGlassCard>
+          <span class="stat-value">{{ totalCisCount() }}</span>
+          <span class="stat-label">Configuration items</span>
+        </a>
+        <a routerLink="/changes" class="stat-tile" appGlassCard>
+          <span class="stat-value">{{ recentChangesCount() }}</span>
+          <span class="stat-label">Changes</span>
+        </a>
+      </div>
+    </section>
 
     <div class="detail-grid">
-      <mat-card class="detail-card">
+      <mat-card class="detail-card" appGlassCard="white-facade">
         <mat-card-header>
           <mat-card-title>Incidents by status</mat-card-title>
         </mat-card-header>
@@ -50,7 +52,7 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="detail-card">
+      <mat-card class="detail-card" appGlassCard="glass-pavilion">
         <mat-card-header>
           <mat-card-title>Incidents by severity</mat-card-title>
         </mat-card-header>
@@ -72,7 +74,7 @@
     </div>
 
     <div class="detail-grid">
-      <mat-card class="detail-card">
+      <mat-card class="detail-card" appGlassCard="office-towers">
         <mat-card-header>
           <mat-card-title>Recent incidents</mat-card-title>
         </mat-card-header>
@@ -93,7 +95,7 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="detail-card">
+      <mat-card class="detail-card" appGlassCard="earth-clouds">
         <mat-card-header>
           <mat-card-title>Recent changes</mat-card-title>
         </mat-card-header>

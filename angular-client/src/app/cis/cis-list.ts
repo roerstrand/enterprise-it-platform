@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { CIService } from './ci.service';
 import { CI } from './ci';
 import { AuthService } from '../auth/auth.service';
+import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-cis-list',
@@ -22,6 +23,7 @@ import { AuthService } from '../auth/auth.service';
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
+        GlassCardDirective,
         MatCardModule,
         MatIconModule
     ],
