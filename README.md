@@ -190,9 +190,9 @@ Incident summaries need a language model that runs in Foundry Local. Everything 
 | Python | `cd server && uv run pytest` |
 | Change Service | `dotnet test --project server/ChangeService.Tests` (needs Docker, ARD-0021) |
 | Angular client | `cd angular-client && npm test -- --watch=false` |
-| Notification Service | `cd server/notification-service && cargo test` (not in GitHub Actions yet) |
+| Notification Service | `cd server/notification-service && cargo test` |
 
-The first three run in GitHub Actions on every pull request and on every push to `main`. The Angular job also builds the client.
+All four run in GitHub Actions on every pull request and on every push to `main`. The Angular job also builds the client.
 
 ## Deployment status
 
