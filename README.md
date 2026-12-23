@@ -72,6 +72,7 @@ Architecture decisions are documented as ARDs in `docs/ard/`, one per decision, 
 | [0021](docs/ard/0021-testcontainers-for-change-service-tests.md) | Testcontainers with PostgreSQL for Change Service tests | Accepted |
 | [0022](docs/ard/0022-transactional-outbox-for-domain-events.md) | Transactional outbox for domain events | Accepted |
 | [0023](docs/ard/0023-notification-service-in-rust.md) | Notification Service implemented in Rust | Accepted |
+| [0024](docs/ard/0024-own-schema-for-notification-service.md) | Own PostgreSQL schema for the Notification Service | Accepted |
 
 New decision: copy the template, number it next in sequence, fill it in.
 
