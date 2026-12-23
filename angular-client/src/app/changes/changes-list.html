@@ -4,39 +4,43 @@
   @if (authService.canManage()) {
     <mat-card class="form-card form-card--wide" appGlassCard="solar-panels">
       <mat-card-header>
-        <mat-card-title>Create change</mat-card-title>
+        <h2 mat-card-title>Create change</h2>
       </mat-card-header>
       <mat-card-content>
         <form [formGroup]="createForm" (ngSubmit)="onCreateSubmit()" class="form-grid">
           <mat-form-field appearance="outline">
             <mat-label>Title</mat-label>
             <input matInput formControlName="title" placeholder="Increase db-01 disk size" />
+            <mat-error>Enter a title.</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="field-narrow">
             <mat-label>Risk level</mat-label>
             <mat-select formControlName="riskLevel">
               @for (level of riskLevels; track level) {
-                <mat-option [value]="level">{{ level | titlecase }}</mat-option>
+                <mat-option [value]="level">{{ level | readableLabel }}</mat-option>
               }
             </mat-select>
+            <mat-error>Choose a risk level.</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="field-full">
             <mat-label>Description</mat-label>
             <input matInput formControlName="description" />
+            <mat-error>Enter a description.</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="field-narrow">
-            <mat-label>CI</mat-label>
+            <mat-label>Configuration item</mat-label>
             <mat-select formControlName="ciId">
               @for (ci of cis(); track ci.id) {
                 <mat-option [value]="ci.id">{{ ciLabel(ci) }}</mat-option>
               }
             </mat-select>
+            <mat-error>Choose a configuration item.</mat-error>
           </mat-form-field>
 
-          <button mat-raised-button color="primary" type="submit" class="grid-cell-end" [disabled]="createForm.invalid">
+          <button mat-raised-button color="primary" type="submit" class="grid-cell-end">
             Create change
           </button>
         </form>
@@ -47,13 +51,13 @@
   <mat-card class="table-card" appGlassCard="glass-pavilion">
     @if (loading()) {
       <div class="loading-container">
-        <mat-spinner diameter="40" />
+        <mat-spinner diameter="40" aria-label="Loading" />
       </div>
     } @else if (changes().length === 0) {
-      <p class="empty-state">No changes yet.</p>
+      <p class="empty-state" role="status">No changes yet.</p>
     } @else {
-      <div class="table-scroll">
-        <table mat-table [dataSource]="changes()">
+      <div class="table-scroll" role="region" aria-label="Changes table" tabindex="0">
+        <table mat-table aria-label="Changes" [dataSource]="changes()">
           <ng-container matColumnDef="id">
             <th mat-header-cell *matHeaderCellDef class="col-id">ID</th>
             <td mat-cell *matCellDef="let change" class="mono col-id">{{ change.id }}</td>
@@ -66,23 +70,23 @@
           </ng-container>
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef>Status</th>
-            <td mat-cell *matCellDef="let change"><span [class]="statusClass(change.status)">{{ change.status }}</span></td>
+            <td mat-cell *matCellDef="let change"><span [class]="statusClass(change.status)">{{ change.status | readableLabel }}</span></td>
           </ng-container>
           <ng-container matColumnDef="risk_level">
             <th mat-header-cell *matHeaderCellDef>Risk</th>
-            <td mat-cell *matCellDef="let change">{{ change.risk_level }}</td>
+            <td mat-cell *matCellDef="let change">{{ change.risk_level | readableLabel }}</td>
           </ng-container>
           <ng-container matColumnDef="ci_id">
-            <th mat-header-cell *matHeaderCellDef>CI</th>
+            <th mat-header-cell *matHeaderCellDef>Configuration item</th>
             <td mat-cell *matCellDef="let change" class="mono">
-              <a [routerLink]="['/configuration-items', change.ci_id]">#{{ change.ci_id }}</a>
+              <a [routerLink]="['/configuration-items', change.ci_id]">Configuration item {{ change.ci_id }}</a>
             </td>
           </ng-container>
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="col-actions">Actions</th>
             <td mat-cell *matCellDef="let change" class="col-actions">
               @if (authService.canManage() && change.status !== 'approved') {
-                <button mat-button (click)="onApprove(change.id)">Approve</button>
+                <button mat-button (click)="onApprove(change.id)" [attr.aria-label]="'Approve change ' + change.id">Approve</button>
               }
             </td>
           </ng-container>

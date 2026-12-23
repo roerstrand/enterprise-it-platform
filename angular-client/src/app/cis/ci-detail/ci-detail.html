@@ -1,12 +1,17 @@
 <div class="page">
-  <a routerLink="/cis" class="back-link"><mat-icon aria-hidden="true">arrow_back</mat-icon>Back to configuration items</a>
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li><a routerLink="/cis">Configuration items</a></li>
+      <li aria-current="page">Configuration item details</li>
+    </ol>
+  </nav>
 
   @if (loading()) {
     <div class="loading-container">
-      <mat-spinner diameter="40" />
+      <mat-spinner diameter="40" aria-label="Loading" />
     </div>
   } @else if (notFound()) {
-    <p class="empty-state">Configuration item not found.</p>
+    <h1 class="page-title">Configuration item not found.</h1>
   } @else if (ci(); as ci) {
     <h1 class="page-title">
       <mat-icon aria-hidden="true">dns</mat-icon>
@@ -16,7 +21,7 @@
     <div class="detail-grid">
       <mat-card class="detail-card" appGlassCard="server-racks">
         <mat-card-header>
-          <mat-card-title>Overview</mat-card-title>
+          <h2 mat-card-title>Overview</h2>
         </mat-card-header>
         <mat-card-content>
           <dl class="field-list">
@@ -34,11 +39,11 @@
 
       <mat-card class="detail-card" appGlassCard="circuit-board">
         <mat-card-header>
-          <mat-card-title>Related configuration items</mat-card-title>
+          <h2 mat-card-title>Related configuration items</h2>
         </mat-card-header>
         <mat-card-content>
           @if (ci.related_cis.length === 0) {
-            <p class="empty-state">No relationships recorded.</p>
+            <p class="empty-state" role="status">No relationships recorded.</p>
           } @else {
             <ul class="recent-list">
               @for (rel of ci.related_cis; track rel.id) {
@@ -56,19 +61,19 @@
     <div class="detail-grid">
       <mat-card class="detail-card" appGlassCard="office-towers">
         <mat-card-header>
-          <mat-card-title>Active incidents</mat-card-title>
+          <h2 mat-card-title>Active incidents</h2>
         </mat-card-header>
         <mat-card-content>
           @if (ci.active_incidents.length === 0) {
-            <p class="empty-state">No active incidents.</p>
+            <p class="empty-state" role="status">No active incidents.</p>
           } @else {
             <ul class="recent-list">
               @for (incident of ci.active_incidents; track incident.id) {
                 <li>
                   <a [routerLink]="['/incidents', incident.id]" class="recent-title">#{{ incident.id }} {{ incident.title }}</a>
-                  <span [class]="statusClass(incident.status)">{{ incident.status }}</span>
-                  <span [class]="severityClass(incident.severity)">{{ incident.severity }}</span>
-                  <span [class]="slaClass(incident.sla.state)">{{ incident.sla.state }}</span>
+                  <span [class]="statusClass(incident.status)">{{ incident.status | readableLabel }}</span>
+                  <span [class]="severityClass(incident.severity)">{{ incident.severity | readableLabel }}</span>
+                  <span [class]="slaClass(incident.sla.state)">{{ incident.sla.state | readableLabel }}</span>
                 </li>
               }
             </ul>
@@ -78,18 +83,18 @@
 
       <mat-card class="detail-card" appGlassCard="glass-pavilion">
         <mat-card-header>
-          <mat-card-title>Recent changes</mat-card-title>
+          <h2 mat-card-title>Recent changes</h2>
         </mat-card-header>
         <mat-card-content>
           @if (ci.changes.length === 0) {
-            <p class="empty-state">No changes recorded for this CI.</p>
+            <p class="empty-state" role="status">No changes recorded for this CI.</p>
           } @else {
             <ul class="recent-list">
               @for (change of ci.changes; track change.id) {
                 <li>
                   <span class="recent-title recent-title--static">#{{ change.id }} {{ change.title }}</span>
-                  <span class="chip">{{ change.status }}</span>
-                  <span class="muted">{{ change.risk_level }} risk</span>
+                  <span class="chip">{{ change.status | readableLabel }}</span>
+                  <span class="muted">{{ change.risk_level | readableLabel }} risk</span>
                 </li>
               }
             </ul>
@@ -100,11 +105,11 @@
 
     <mat-card class="detail-card" appGlassCard="earth-clouds">
       <mat-card-header>
-        <mat-card-title>Incident history</mat-card-title>
+        <h2 mat-card-title>Incident history</h2>
       </mat-card-header>
       <mat-card-content>
         @if (ci.incidents.length === 0) {
-          <p class="empty-state">No incidents recorded for this CI.</p>
+          <p class="empty-state" role="status">No incidents recorded for this CI.</p>
         } @else {
           <ul class="timeline">
             @for (incident of ci.incidents; track incident.id) {
@@ -114,8 +119,8 @@
                   <span class="timeline-date">{{ incident.created_at | date: 'medium' }}</span>
                 </div>
                 <p class="timeline-text">
-                  <span [class]="statusClass(incident.status)">{{ incident.status }}</span>
-                  <span [class]="severityClass(incident.severity)">{{ incident.severity }}</span>
+                  <span [class]="statusClass(incident.status)">{{ incident.status | readableLabel }}</span>
+                  <span [class]="severityClass(incident.severity)">{{ incident.severity | readableLabel }}</span>
                 </p>
               </li>
             }
@@ -126,11 +131,11 @@
 
     <mat-card class="detail-card" appGlassCard="white-facade">
       <mat-card-header>
-        <mat-card-title>Audit history</mat-card-title>
+        <h2 mat-card-title>Audit history</h2>
       </mat-card-header>
       <mat-card-content>
         @if (ci.audit_events.length === 0) {
-          <p class="empty-state">No audit events recorded for this CI.</p>
+          <p class="empty-state" role="status">No audit events recorded for this CI.</p>
         } @else {
           <ul class="timeline">
             @for (event of ci.audit_events; track event.id) {

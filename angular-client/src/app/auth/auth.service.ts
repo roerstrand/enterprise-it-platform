@@ -35,6 +35,9 @@ export class AuthService {
     // signal() istället för BehaviorSubject - Angulars egna reaktiva primitiv, funkar direkt i templates med t.ex. isAuthenticated()
     private readonly _currentUser = signal<CurrentUser | null>(this.readStoredUser());
 
+    private readonly _sessionExpiresAt = signal<number | null>(this.readSessionExpiry());
+
+    readonly sessionExpiresAt = this._sessionExpiresAt.asReadonly();
     readonly currentUser = this._currentUser.asReadonly();
     readonly isAuthenticated = computed(() => this._currentUser() !== null);
     readonly isAdmin = computed(() => this._currentUser()?.role === 'admin');
@@ -57,6 +60,11 @@ export class AuthService {
         return { id: Number(payload.sub), email: payload.email, role: payload.role };
     }
 
+    private readSessionExpiry(): number | null {
+        const token = this.getToken();
+        return token ? decodeJwt(token)!.exp * 1000 : null;
+    }
+
     getToken(): string | null {
         const token = localStorage.getItem(TOKEN_KEY);
         if (!token) return null;
@@ -73,6 +81,7 @@ export class AuthService {
                 const payload = decodeJwt(response.access_token);
                 if (!payload) return;
                 localStorage.setItem(TOKEN_KEY, response.access_token);
+                this._sessionExpiresAt.set(payload.exp * 1000);
                 this._currentUser.set({ id: Number(payload.sub), email: payload.email, role: payload.role });
             })
         );
@@ -80,6 +89,7 @@ export class AuthService {
 
     logout(): void {
         localStorage.removeItem(TOKEN_KEY);
+        this._sessionExpiresAt.set(null);
         this._currentUser.set(null);
     }
 }

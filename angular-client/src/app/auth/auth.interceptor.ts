@@ -17,7 +17,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
     return next(authedReq).pipe(
         catchError((error) => {
-            if (error.status === 401) {
+            if (error.status === 401 && !req.url.endsWith('/login')) {
                 // Token saknas/har gått ut/är ogiltig - rensa lokalt state och skicka till login,
                 // med returnUrl så guard:en kan skicka tillbaka hit efter lyckad inloggning.
                 auth.logout();

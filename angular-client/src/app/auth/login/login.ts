@@ -8,6 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../auth.service';
+import { FocusInvalidFieldDirective } from '../../shared/forms/focus-invalid-field.directive';
 import { GlassCardDirective } from '../../shared/glass-card/glass-card.directive';
 
 @Component({
@@ -18,7 +19,7 @@ import { GlassCardDirective } from '../../shared/glass-card/glass-card.directive
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
-        GlassCardDirective,
+        FocusInvalidFieldDirective, GlassCardDirective,
         MatCardModule,
         MatIconModule,
         MatProgressSpinnerModule,

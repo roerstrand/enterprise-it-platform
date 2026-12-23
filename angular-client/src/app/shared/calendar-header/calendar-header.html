@@ -1,0 +1,11 @@
+<button mat-button type="button" (click)="currentPeriodClicked()" aria-live="polite">
+  {{ periodButtonText }}
+  <span class="cdk-visually-hidden">, {{ periodButtonLabel }}</span>
+</button>
+<span class="spacer"></span>
+<button mat-icon-button type="button" [disabled]="!previousEnabled()" (click)="previousClicked()" [attr.aria-label]="prevButtonLabel">
+  <mat-icon aria-hidden="true">chevron_left</mat-icon>
+</button>
+<button mat-icon-button type="button" [disabled]="!nextEnabled()" (click)="nextClicked()" [attr.aria-label]="nextButtonLabel">
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+</button>

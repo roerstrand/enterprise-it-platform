@@ -8,9 +8,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { CIService } from './ci.service';
 import { CI } from './ci';
 import { AuthService } from '../auth/auth.service';
+import { FocusInvalidFieldDirective } from '../shared/forms/focus-invalid-field.directive';
 import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 @Component({
@@ -23,7 +25,7 @@ import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
-        GlassCardDirective,
+        FocusInvalidFieldDirective, GlassCardDirective,
         MatCardModule,
         MatIconModule
     ],
@@ -41,7 +43,7 @@ export class CisList implements OnInit {
     protected readonly form: FormGroup;
     protected readonly editForm: FormGroup;
 
-    constructor(private ciService: CIService, formBuilder: FormBuilder, protected authService: AuthService) {
+    constructor(private ciService: CIService, private snackBar: MatSnackBar, formBuilder: FormBuilder, protected authService: AuthService) {
         this.form = formBuilder.group({
             name: ['', Validators.required],
             ciType: ['', Validators.required],
@@ -74,6 +76,10 @@ export class CisList implements OnInit {
         });
     }
 
+    private showError(err: { error?: { detail?: string } }, fallback: string): void {
+        this.snackBar.open(err?.error?.detail || fallback, 'Dismiss');
+    }
+
     protected onSubmit(): void {
         if (this.form.invalid) {
             return;
@@ -84,7 +90,8 @@ export class CisList implements OnInit {
             next: () => {
                 this.form.reset();
                 this.loadCis();
-            }
+            },
+            error: (err) => this.showError(err, 'Could not create configuration item.'),
         });
     }
 
@@ -112,16 +119,18 @@ export class CisList implements OnInit {
             next: () => {
                 this.editingId.set(null);
                 this.loadCis();
-            }
+            },
+            error: (err) => this.showError(err, 'Could not update configuration item.'),
         });
     }
 
     protected onDelete(ciId: number): void {
-        if (!confirm(`Delete CI ${ciId}?`)) {
+        if (!confirm(`Delete configuration item ${ciId}?`)) {
             return;
         }
         this.ciService.delete(ciId).subscribe({
-            next: () => this.loadCis()
+            next: () => this.loadCis(),
+            error: (err) => this.showError(err, 'Could not delete configuration item.'),
         });
     }
 }

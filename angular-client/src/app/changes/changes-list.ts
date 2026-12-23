@@ -1,6 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TitleCasePipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -16,6 +15,8 @@ import { Change } from './change';
 import { CIService } from '../cis/ci.service';
 import { CI } from '../cis/ci';
 import { AuthService } from '../auth/auth.service';
+import { ReadableLabelPipe } from '../shared/readable-label/readable-label.pipe';
+import { FocusInvalidFieldDirective } from '../shared/forms/focus-invalid-field.directive';
 import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 @Component({
@@ -23,14 +24,13 @@ import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
     imports: [
         ReactiveFormsModule,
         RouterLink,
-        TitleCasePipe,
         MatTableModule,
         MatProgressSpinnerModule,
         MatFormFieldModule,
         MatInputModule,
         MatSelectModule,
         MatButtonModule,
-        GlassCardDirective,
+        ReadableLabelPipe, FocusInvalidFieldDirective, GlassCardDirective,
         MatCardModule,
         MatIconModule,
     ],
@@ -82,7 +82,7 @@ export class ChangesList implements OnInit {
     }
 
     private showError(err: { error?: { detail?: string } }, fallback: string): void {
-        this.snackBar.open(err?.error?.detail || fallback, 'Dismiss', { duration: 5000 });
+        this.snackBar.open(err?.error?.detail || fallback, 'Dismiss');
     }
 
     protected onCreateSubmit(): void {
@@ -98,6 +98,7 @@ export class ChangesList implements OnInit {
     }
 
     protected onApprove(changeId: number): void {
+        if (!confirm(`Approve change ${changeId}? This cannot be undone.`)) return;
         this.changeService.approve(changeId).subscribe({
             next: () => this.load(),
             error: (err) => this.showError(err, 'Could not approve change.'),

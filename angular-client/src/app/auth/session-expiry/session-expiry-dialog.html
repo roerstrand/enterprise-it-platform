@@ -1,0 +1,21 @@
+<h2 mat-dialog-title>Your session is about to end</h2>
+<form [formGroup]="form" (ngSubmit)="onStaySignedIn()">
+  <mat-dialog-content>
+    <p id="session-expiry-text">
+      A session lasts 30 minutes. Enter the password for {{ email }} to stay signed in. Text entered on this page is kept.
+    </p>
+    <input class="cdk-visually-hidden" type="email" autocomplete="username" [value]="email" readonly tabindex="-1" aria-hidden="true" />
+    <mat-form-field appearance="outline">
+      <mat-label>Password</mat-label>
+      <input matInput type="password" formControlName="password" autocomplete="current-password" cdkFocusInitial />
+      <mat-error>Enter your password.</mat-error>
+    </mat-form-field>
+    @if (error()) {
+      <p class="error-text" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="onSignOut()">Log out</button>
+    <button mat-raised-button color="primary" type="submit">Stay signed in</button>
+  </mat-dialog-actions>
+</form>

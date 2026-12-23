@@ -24,9 +24,7 @@ export class ThemeService {
 
     private readInitialTheme(): Theme {
         const storedTheme = localStorage.getItem(THEME_KEY);
-        if (storedTheme === 'light' || storedTheme === 'dark') return storedTheme;
-        const prefersDark = this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches;
-        return prefersDark ? 'dark' : 'light';
+        return storedTheme === 'dark' ? 'dark' : 'light';
     }
 
     private applyToDocument(): void {

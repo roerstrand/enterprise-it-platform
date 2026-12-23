@@ -1,29 +1,9 @@
 // Delade klasser (.page, .page-title, .chip*, .actions-cell, .empty-state, .loading-container,
 // .form-grid-inline, .field-narrow) ligger globalt i src/styles.scss
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ink-muted);
-  text-decoration: none;
-  font-size: 13px;
-  width: fit-content;
-
-  &:hover {
-    color: var(--ink);
-  }
-
-  mat-icon {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-  }
-}
-
 .detail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
 }
 
@@ -36,18 +16,18 @@
 
 .field-list dt {
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
 .field-list dd {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
 .sla-breached-label {
   margin-left: 6px;
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-transform: uppercase;
   color: var(--danger);
@@ -95,7 +75,7 @@
 .timeline-meta {
   display: flex;
   gap: 8px;
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--ink-muted);
 }
 
@@ -105,7 +85,7 @@
 
 .timeline-text {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
 .recent-list {
@@ -118,19 +98,21 @@
 }
 
 .recent-list li {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
 .recent-title {
   flex: 1 1 auto;
   color: var(--link);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 
   &:hover {
-    opacity: 0.75;
+    text-decoration-thickness: 2px;
   }
 }
 
@@ -149,5 +131,25 @@
 @media (max-width: 640px) {
   .form-grid-inline {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .field-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .field-list dd + dt {
+    margin-top: 10px;
+  }
+
+  .severity-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .severity-form .field-narrow {
+    max-width: none;
   }
 }

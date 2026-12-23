@@ -8,11 +8,12 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ChangeService } from '../change.service';
 import { ChangeDetail } from '../change-detail';
 import { AuthService } from '../../auth/auth.service';
+import { ReadableLabelPipe } from '../../shared/readable-label/readable-label.pipe';
 import { GlassCardDirective } from '../../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-change-detail',
-    imports: [RouterLink, GlassCardDirective, MatCardModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+    imports: [RouterLink, ReadableLabelPipe, GlassCardDirective, MatCardModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
     templateUrl: './change-detail.html',
     styleUrl: './change-detail.scss',
 })
@@ -50,9 +51,10 @@ export class ChangeDetailPage implements OnInit {
     }
 
     protected onApprove(): void {
+        if (!confirm(`Approve change ${this.changeId}? This cannot be undone.`)) return;
         this.changeService.approve(this.changeId).subscribe({
             next: () => this.load(),
-            error: (err) => this.snackBar.open(err?.error?.detail || 'Could not approve change.', 'Dismiss', { duration: 5000 }),
+            error: (err) => this.snackBar.open(err?.error?.detail || 'Could not approve change.', 'Dismiss'),
         });
     }
 
