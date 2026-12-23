@@ -78,7 +78,7 @@
   right: 0;
   height: min(100%, 22rem);
   background: var(--photo, none) center 40% / cover no-repeat;
-  filter: saturate(0.85) contrast(1.05);
+  filter: var(--photo-filter);
   opacity: var(--photo-opacity);
   mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
 }
