@@ -11,6 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuditService } from './audit.service';
 import { AuditEvent } from './audit-event';
+import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-audit-log',
@@ -19,6 +20,7 @@ import { AuditEvent } from './audit-event';
         DatePipe,
         JsonPipe,
         MatTableModule,
+        GlassCardDirective,
         MatCardModule,
         MatIconModule,
         MatFormFieldModule,

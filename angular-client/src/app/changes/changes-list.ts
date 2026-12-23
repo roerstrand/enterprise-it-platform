@@ -16,6 +16,7 @@ import { Change } from './change';
 import { CIService } from '../cis/ci.service';
 import { CI } from '../cis/ci';
 import { AuthService } from '../auth/auth.service';
+import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-changes-list',
@@ -29,6 +30,7 @@ import { AuthService } from '../auth/auth.service';
         MatInputModule,
         MatSelectModule,
         MatButtonModule,
+        GlassCardDirective,
         MatCardModule,
         MatIconModule,
     ],

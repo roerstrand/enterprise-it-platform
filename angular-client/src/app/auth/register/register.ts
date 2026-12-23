@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { UserService } from '../../users/user.service';
 import { AuthService } from '../auth.service';
+import { GlassCardDirective } from '../../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-register',
@@ -18,6 +19,7 @@ import { AuthService } from '../auth.service';
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
+        GlassCardDirective,
         MatCardModule,
         MatIconModule,
         MatProgressSpinnerModule,

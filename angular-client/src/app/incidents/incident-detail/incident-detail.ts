@@ -17,6 +17,7 @@ import { User } from '../../users/user';
 import { ChangeService } from '../../changes/change.service';
 import { Change } from '../../changes/change';
 import { AuthService } from '../../auth/auth.service';
+import { GlassCardDirective } from '../../shared/glass-card/glass-card.directive';
 
 // Måste spegla server/domain/incident_lifecycle.py ALLOWED_TRANSITIONS - enforcement sker
 // alltid server-side, detta styr bara vilka knappar som visas/är aktiva i UI:t.
@@ -34,6 +35,7 @@ const ALLOWED_TRANSITIONS: Record<string, string[]> = {
         RouterLink,
         TitleCasePipe,
         DatePipe,
+        GlassCardDirective,
         MatCardModule,
         MatIconModule,
         MatButtonModule,

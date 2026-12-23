@@ -8,10 +8,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ChangeService } from '../change.service';
 import { ChangeDetail } from '../change-detail';
 import { AuthService } from '../../auth/auth.service';
+import { GlassCardDirective } from '../../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-change-detail',
-    imports: [RouterLink, MatCardModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+    imports: [RouterLink, GlassCardDirective, MatCardModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
     templateUrl: './change-detail.html',
     styleUrl: './change-detail.scss',
 })

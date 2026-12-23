@@ -43,6 +43,15 @@
           <span class="sidebar-user-email">{{ authService.currentUser()?.email }}</span>
           <span class="sidebar-user-role">{{ authService.currentUser()?.role }}</span>
         </div>
+        <button
+          mat-icon-button
+          class="theme-toggle"
+          (click)="themeService.toggle()"
+          [attr.aria-label]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+          [title]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+        >
+          <mat-icon aria-hidden="true">{{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
         <button mat-icon-button (click)="onLogout()" aria-label="Log out" title="Log out">
           <mat-icon aria-hidden="true">logout</mat-icon>
         </button>

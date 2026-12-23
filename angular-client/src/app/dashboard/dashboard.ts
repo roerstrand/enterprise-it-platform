@@ -11,6 +11,7 @@ import { CIService } from '../cis/ci.service';
 import { CI } from '../cis/ci';
 import { ChangeService } from '../changes/change.service';
 import { Change } from '../changes/change';
+import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 interface Breakdown {
     key: string;
@@ -19,7 +20,7 @@ interface Breakdown {
 
 @Component({
     selector: 'app-dashboard',
-    imports: [RouterLink, DatePipe, MatCardModule, MatIconModule, MatProgressSpinnerModule],
+    imports: [RouterLink, DatePipe, GlassCardDirective, MatCardModule, MatIconModule, MatProgressSpinnerModule],
     templateUrl: './dashboard.html',
     styleUrl: './dashboard.scss',
 })

@@ -1,23 +1,51 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
+const tokenFor = (role: string) =>
+  `header.${btoa(JSON.stringify({ sub: '1', email: `${role}@example.com`, role, exp: Date.now() / 1000 + 3600 }))}.signature`;
+
 describe('App', () => {
-  beforeEach(async () => {
+  const render = async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter([])],
     }).compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, angular-client');
+    return fixture.nativeElement as HTMLElement;
+  };
+
+  beforeEach(() => localStorage.clear());
+
+  it('should hide the navigation when logged out', async () => {
+    const page = await render();
+
+    expect(page.querySelector('.sidebar')).toBeNull();
+  });
+
+  it('should show the audit log link as admin', async () => {
+    localStorage.setItem('auth_token', tokenFor('admin'));
+
+    const page = await render();
+
+    expect(page.querySelector('.sidebar-nav')?.textContent).toContain('Audit Log');
+  });
+
+  it('should hide the audit log link as viewer', async () => {
+    localStorage.setItem('auth_token', tokenFor('viewer'));
+
+    const page = await render();
+
+    expect(page.querySelector('.sidebar-nav')?.textContent).not.toContain('Audit Log');
+  });
+
+  it('should switch to dark theme from the theme button', async () => {
+    localStorage.setItem('auth_token', tokenFor('viewer'));
+    const page = await render();
+
+    (page.querySelector('.theme-toggle') as HTMLButtonElement).click();
+
+    expect(document.documentElement.dataset['theme']).toBe('dark');
   });
 });

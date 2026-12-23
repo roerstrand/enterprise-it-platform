@@ -9,10 +9,11 @@ import { UserService } from './user.service';
 import { User } from './user';
 import { Role } from '../auth/current-user';
 import { AuthService } from '../auth/auth.service';
+import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-users-list',
-    imports: [FormsModule, MatTableModule, MatProgressSpinnerModule, MatCardModule, MatIconModule, MatSelectModule],
+    imports: [FormsModule, MatTableModule, MatProgressSpinnerModule, GlassCardDirective, MatCardModule, MatIconModule, MatSelectModule],
     templateUrl: './users-list.html',
     styleUrl: './users-list.scss'
 })

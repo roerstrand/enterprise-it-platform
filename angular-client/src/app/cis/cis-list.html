@@ -2,7 +2,7 @@
   <h1 class="page-title"><mat-icon aria-hidden="true">dns</mat-icon>Configuration Items</h1>
 
   @if (authService.canManage()) {
-  <mat-card class="form-card">
+  <mat-card class="form-card" appGlassCard="circuit-board">
     <mat-card-header>
       <mat-card-title>Create CI</mat-card-title>
     </mat-card-header>
@@ -36,7 +36,7 @@
   }
 
   @if (editingId() !== null) {
-    <mat-card class="form-card">
+    <mat-card class="form-card" appGlassCard="meeting-room">
       <mat-card-header>
         <mat-card-title>Edit CI {{ editingId() }}</mat-card-title>
       </mat-card-header>
@@ -70,7 +70,7 @@
     </mat-card>
   }
 
-  <mat-card class="table-card">
+  <mat-card class="table-card" appGlassCard="server-racks">
     @if (loading()) {
       <div class="loading-container">
         <mat-spinner diameter="40" />
