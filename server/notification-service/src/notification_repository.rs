@@ -11,7 +11,17 @@ impl NotificationRepository {
     }
 
     pub async fn save(&self, event_id: Uuid, text: &str) -> Result<bool, sqlx::Error> {
-        todo!()
+        let result = sqlx::query(
+            "INSERT INTO notification_service.notifications (event_id, text)
+            VALUES ($1, $2)
+            ON CONFLICT (event_id) DO NOTHING",
+        )
+        .bind(event_id)
+        .bind(text)
+        .execute(&self.database_pool)
+        .await?;
+
+        Ok(result.rows_affected() == 1)
     }
 }
 
