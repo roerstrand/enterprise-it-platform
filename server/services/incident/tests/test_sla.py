@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from domain.sla import compute_sla, get_sla_target
+from services.incident.bll.sla import compute_sla, get_sla_target
 
 CREATED_AT = datetime(2026, 1, 1, 12, 9, tzinfo=timezone.utc)
 

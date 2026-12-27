@@ -1,6 +1,6 @@
 import pytest
 
-from domain.incident_lifecycle import (
+from services.incident.bll.incident_lifecycle import (
     SEVERITIES,
     STATUSES,
     InvalidSeverity,
