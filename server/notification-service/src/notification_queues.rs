@@ -1,15 +1,71 @@
 use lapin::Channel;
 use lapin::message::Delivery;
+use lapin::options::QueueDeclareOptions;
+use lapin::types::{AMQPValue, FieldTable};
 use std::time::Duration;
 
 pub const MAIN_QUEUE: &str = "notification_service.ci_created";
 
+pub const RETRY_QUEUE: &str = "notification_service.ci_created.retry";
+pub const DEAD_LETTER_QUEUE: &str = "notification_service.ci_created.dead_letter";
+
 pub async fn declare_queues(channel: &Channel, retry_delay: Duration) -> Result<(), lapin::Error> {
-    todo!()
+    let main_arguments = forward_rejected_messages_to(RETRY_QUEUE);
+
+    let mut retry_arguments = forward_rejected_messages_to(MAIN_QUEUE);
+    let delay = retry_delay.as_millis() as i64;
+    retry_arguments.insert("x-message-ttl".into(), AMQPValue::LongLongInt(delay));
+
+    declare_durable_queue(channel, MAIN_QUEUE, main_arguments).await?;
+    declare_durable_queue(channel, RETRY_QUEUE, retry_arguments).await?;
+    declare_durable_queue(channel, DEAD_LETTER_QUEUE, FieldTable::default()).await
+}
+
+fn forward_rejected_messages_to(queue: &str) -> FieldTable {
+    let mut arguments = FieldTable::default();
+    arguments.insert(
+        "x-dead-letter-exchange".into(),
+        AMQPValue::LongString("".into()),
+    );
+    arguments.insert(
+        "x-dead-letter-routing-key".into(),
+        AMQPValue::LongString(queue.into()),
+    );
+    arguments
+}
+
+async fn declare_durable_queue(
+    channel: &Channel,
+    queue: &str,
+    arguments: FieldTable,
+) -> Result<(), lapin::Error> {
+    let options = QueueDeclareOptions {
+        durable: true,
+        ..Default::default()
+    };
+    channel
+        .queue_declare(queue.into(), options, arguments)
+        .await?;
+    Ok(())
 }
 
 pub fn count_failed_attempts(delivery: &Delivery) -> i64 {
-    todo!()
+    read_rejection_count(delivery).unwrap_or(0)
+}
+
+fn read_rejection_count(delivery: &Delivery) -> Option<i64> {
+    let headers = delivery.properties.headers().as_ref()?;
+    let deaths = headers.inner().get("x-death")?.as_array()?;
+    let main_queue = AMQPValue::LongString(MAIN_QUEUE.into());
+
+    deaths
+        .as_slice()
+        .iter()
+        .filter_map(AMQPValue::as_field_table)
+        .find(|death| death.inner().get("queue") == Some(&main_queue))?
+        .inner()
+        .get("count")?
+        .as_long_long_int()
 }
 
 #[cfg(test)]
