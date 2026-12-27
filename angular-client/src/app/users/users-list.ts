@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
@@ -13,7 +14,7 @@ import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 
 @Component({
     selector: 'app-users-list',
-    imports: [FormsModule, MatTableModule, MatProgressSpinnerModule, GlassCardDirective, MatCardModule, MatIconModule, MatSelectModule],
+    imports: [FormsModule, MatTableModule, MatProgressSpinnerModule, GlassCardDirective, MatButtonModule, MatCardModule, MatIconModule, MatSelectModule],
     templateUrl: './users-list.html',
     styleUrl: './users-list.scss'
 })
@@ -21,6 +22,7 @@ import { GlassCardDirective } from '../shared/glass-card/glass-card.directive';
 export class UsersList implements OnInit {
     protected readonly users = signal<User[]>([]);
     protected readonly loading = signal(true);
+    protected readonly loadFailed = signal(false);
     protected readonly roles: Role[] = ['admin', 'operator', 'viewer'];
     protected readonly error = signal<string | null>(null);
 
@@ -35,13 +37,15 @@ export class UsersList implements OnInit {
         this.loadUsers();
     }
 
-    private loadUsers(): void {
+    protected loadUsers(): void {
         this.userService.list().subscribe({
             next: (users) => {
                 this.users.set(users);
+                this.loadFailed.set(false);
                 this.loading.set(false);
             },
             error: () => {
+                this.loadFailed.set(true);
                 this.loading.set(false);
             }
         });
