@@ -18,7 +18,7 @@ for table in Base.metadata.tables.values():
     [
         "services.user.grpc_api.user_server",
         "services.cmdb.grpc_api.cmdb_server",
-        "grpc_servers.incident_server",
+        "services.incident.grpc_api.incident_server",
         "services.audit.grpc_api.audit_server",
     ],
 )
