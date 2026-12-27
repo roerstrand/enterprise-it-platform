@@ -1,10 +1,8 @@
 from sqlalchemy import text
-from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
-class Base(DeclarativeBase):
-    pass
+from data.base import Base
 
 class UserModel(Base):
 

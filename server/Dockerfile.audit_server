@@ -11,4 +11,4 @@ COPY . .
 
 EXPOSE 50055 9105
 
-CMD ["uv", "run", "python", "-m", "grpc_servers.audit_server"]
+CMD ["uv", "run", "python", "-m", "services.audit.grpc_api.audit_server"]

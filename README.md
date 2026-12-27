@@ -10,6 +10,7 @@ An IT service management platform with incidents, changes, a configuration datab
 |-------|-------|
 | Role checks and the HTTP gateway | `server/routers/demo.py`, `server/auth/` |
 | Incident lifecycle and SLA rules, free of framework code | `server/domain/` |
+| A service divided into gRPC, BLL and DAL | `server/services/audit/` |
 | Calls across services and languages | `server/grpc_servers/`, `server/ChangeService/Services/ChangeServiceImpl.cs`, contracts in `server/protos/` |
 | Tests against a real PostgreSQL | `server/ChangeService.Tests/` |
 | Angular theme, glass cards and session handling | `angular-client/src/styles/`, `angular-client/src/app/shared/`, `angular-client/src/app/auth/` |
@@ -74,7 +75,7 @@ The five gRPC services store their data in one PostgreSQL database. The CMDB, In
 
 - **Notification Service (in progress):** a Rust service that reads `ci.created` events from RabbitMQ and stores one notification per event in its own schema (ARD-0023, ARD-0024). Notifications are not shown in the client yet.
 - **Contracts:** all calls between services use gRPC, with shared `.proto` files. The FastAPI gateway is the only HTTP entry point for the client (ARD-0005).
-- **Layers in the Python services:** gRPC server → repository → model, with rules in `server/domain/`. ARD-0002 describes the principle.
+- **Layers in the Python services:** each service gets its own folder with `grpc_api` → `bll` → `dal` (ARD-0029). The Audit Service is moved. The User, CMDB and Incident services still have their code in `server/grpc_servers/`, `server/repositories/` and `server/domain/`.
 - **Access:** JWT login with the roles admin, operator and viewer, checked on the server for each endpoint. The client only hides what a role cannot use (ARD-0006, ARD-0016).
 - **Incident lifecycle:** strictly forward, open → in progress → resolved → closed (ARD-0017).
 - **Audit:** an append-only log shared by the Python and C# services (ARD-0018).
@@ -126,6 +127,7 @@ One file per decision, numbered `000X-title.md`.
 | [0026](docs/ard/0026-wcag-aaa-as-accessibility-target.md) | WCAG 2.2 level AAA as the accessibility target | Accepted |
 | [0027](docs/ard/0027-prometheus-discovery-through-kubernetes.md) | Prometheus finds services through the Kubernetes API | Accepted |
 | [0028](docs/ard/0028-retry-queue-for-failed-events.md) | Retry queue and dead-letter queue for failed events | Accepted |
+| [0029](docs/ard/0029-service-first-layered-structure.md) | One folder per service, with gRPC, BLL and DAL inside | Accepted |
 
 New decision: copy the [template](docs/ard/0001-template.md), number it next in sequence and fill it in.
 
@@ -162,7 +164,7 @@ Requires Docker, [uv](https://docs.astral.sh/uv/), .NET 10 with `dotnet-ef`, and
    | CMDB | `uv run python -m grpc_servers.cmdb_server` | 50052 |
    | Incident | `uv run python -m grpc_servers.incident_server` | 50053 |
    | Change | `dotnet run --project ChangeService` | 50054 |
-   | Audit | `uv run python -m grpc_servers.audit_server` | 50055 |
+   | Audit | `uv run python -m services.audit.grpc_api.audit_server` | 50055 |
    | Gateway | `uv run uvicorn main:app --reload` | 8000 |
 
    The Notification Service is optional and needs [Rust](https://rustup.rs/). It does not read `.env`, so set the variables in the terminal and start it from `server/notification-service/`:

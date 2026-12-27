@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from data.models.audit_log_model import AuditLogModel
+from services.audit.dal.models.audit_log_model import AuditLogModel
 
 async def create_audit_event_in_db(
     db: AsyncSession,
