@@ -1,6 +1,6 @@
 import asyncio
 
-from repositories.user_repository import get_all_users_from_db
+from services.user.dal.user_repository import get_all_users_from_db
 
 class StatementRecorder:
     def __init__(self):

@@ -62,7 +62,7 @@ async def api_list_users(user: CurrentUser = Depends(get_current_user)):
 
 @router.post("/api/users")
 async def api_create_user(user: UserCreateSchema):
-    # Öppen självregistrering - alltid roll "viewer" (se user_server.CreateUser), ingen auth krävs.
+    # Öppen självregistrering - alltid roll "viewer" (se UserService.register_user), ingen auth krävs.
     try:
         return await create_user(user.name, user.email, user.password)
     except EmailAlreadyExists:
