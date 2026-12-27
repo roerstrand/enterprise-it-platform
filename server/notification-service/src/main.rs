@@ -1,4 +1,5 @@
 mod configuration_item_created_event;
+mod notification_queues;
 mod notification_repository;
 
 use configuration_item_created_event::ConfigurationItemCreatedEvent;
