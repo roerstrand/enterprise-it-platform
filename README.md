@@ -125,6 +125,7 @@ One file per decision, numbered `000X-title.md`.
 | [0025](docs/ard/0025-glass-card-design-system.md) | Glass card design system for the Angular client | Accepted |
 | [0026](docs/ard/0026-wcag-aaa-as-accessibility-target.md) | WCAG 2.2 level AAA as the accessibility target | Accepted |
 | [0027](docs/ard/0027-prometheus-discovery-through-kubernetes.md) | Prometheus finds services through the Kubernetes API | Accepted |
+| [0028](docs/ard/0028-retry-queue-for-failed-events.md) | Retry queue and dead-letter queue for failed events | Accepted |
 
 New decision: copy the [template](docs/ard/0001-template.md), number it next in sequence and fill it in.
 
