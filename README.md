@@ -72,7 +72,7 @@ flowchart LR
 
 The five gRPC services store their data in one PostgreSQL database. The CMDB, Incident and Change services also record events in the Audit Service, which is left out of the diagram.
 
-- **Notification Service (in progress):** a Rust service that reads `ci.created` events from RabbitMQ and prints a notification text. Its table exists in an own schema, but notifications are not saved yet (ARD-0023, ARD-0024).
+- **Notification Service (in progress):** a Rust service that reads `ci.created` events from RabbitMQ and stores one notification per event in its own schema (ARD-0023, ARD-0024). Notifications are not shown in the client yet.
 - **Contracts:** all calls between services use gRPC, with shared `.proto` files. The FastAPI gateway is the only HTTP entry point for the client (ARD-0005).
 - **Layers in the Python services:** gRPC server → repository → model, with rules in `server/domain/`. ARD-0002 describes the principle.
 - **Access:** JWT login with the roles admin, operator and viewer, checked on the server for each endpoint. The client only hides what a role cannot use (ARD-0006, ARD-0016).
@@ -191,7 +191,7 @@ Incident summaries need a language model that runs in Foundry Local. Everything 
 | Python | `cd server && uv run pytest` |
 | Change Service | `dotnet test --project server/ChangeService.Tests` (needs Docker, ARD-0021) |
 | Angular client | `cd angular-client && npm test -- --watch=false` |
-| Notification Service | `cd server/notification-service && cargo test` |
+| Notification Service | `cd server/notification-service && cargo test` (needs Docker) |
 
 All four run in GitHub Actions on every pull request and on every push to `main`. The Angular job also builds the client.
 
