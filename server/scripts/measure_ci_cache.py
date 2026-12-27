@@ -1,5 +1,5 @@
 import grpc, time
-from protos import cmdb_pb2, cmdb_pb2_grpc
+from shared.protos import cmdb_pb2, cmdb_pb2_grpc
 
 channel = grpc.insecure_channel("localhost:50052")
 stub = cmdb_pb2_grpc.CmdbServiceStub(channel)

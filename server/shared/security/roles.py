@@ -1,0 +1,1 @@
+ROLES = ("admin", "operator", "viewer")

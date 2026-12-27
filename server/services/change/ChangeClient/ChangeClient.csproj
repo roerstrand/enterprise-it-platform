@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -10,8 +10,8 @@
   <ItemGroup>
     <PackageReference Include="Google.Protobuf" Version="3.35.1" />
     <PackageReference Include="Grpc.Net.Client" Version="2.80.0" />
-    <Protobuf Include="..\..\..\protos\change.proto" GrpcServices="Client" />
-    <Protobuf Include="..\..\..\protos\cmdb.proto" GrpcServices="Client" />
+    <Protobuf Include="..\..\..\shared\protos\change.proto" GrpcServices="Client" />
+    <Protobuf Include="..\..\..\shared\protos\cmdb.proto" GrpcServices="Client" />
     <PackageReference Include="Grpc.Tools" Version="2.83.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

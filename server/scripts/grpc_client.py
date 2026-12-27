@@ -1,6 +1,6 @@
 import grpc
-from protos import user_pb2
-from protos import user_pb2_grpc
+from shared.protos import user_pb2
+from shared.protos import user_pb2_grpc
 
 def run():
     # Open a channel to the grpc server

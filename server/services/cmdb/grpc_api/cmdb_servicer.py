@@ -1,7 +1,7 @@
 import grpc
 
-from observability.grpc_metrics import track_grpc_metrics
-from protos import cmdb_pb2, cmdb_pb2_grpc
+from shared.observability.grpc_metrics import track_grpc_metrics
+from shared.protos import cmdb_pb2, cmdb_pb2_grpc
 from services.cmdb.bll.cmdb_errors import ConfigurationItemNotFound
 from services.cmdb.bll.cmdb_service import CmdbService
 

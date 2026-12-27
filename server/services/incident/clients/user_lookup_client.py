@@ -2,7 +2,7 @@ import os
 
 import grpc
 
-from protos import user_pb2, user_pb2_grpc
+from shared.protos import user_pb2, user_pb2_grpc
 from services.incident.bll.incident_errors import AssigneeLookupUnavailable, AssigneeNotFound
 
 USER_SERVICE_ADDR = os.getenv("USER_SERVICE_ADDR", "localhost:50051")

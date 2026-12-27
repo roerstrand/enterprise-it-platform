@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Mapped, mapped_column
 
-from data.base import Base
+from shared.database.base import Base
 
 class TeamModel(Base):
     __tablename__ = "teams"

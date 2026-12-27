@@ -1,6 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY protos/ protos/
+COPY shared/protos/ shared/protos/
 COPY services/change/ services/change/
 WORKDIR /src/services/change/ChangeService.Grpc
 RUN dotnet publish -c Release -o /app/publish

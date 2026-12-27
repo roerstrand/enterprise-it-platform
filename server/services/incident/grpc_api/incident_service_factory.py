@@ -1,5 +1,5 @@
-from data.database import get_db_context
-from grpc_clients.audit_client import record_audit_event
+from shared.database.database import get_db_context
+from shared.clients.audit_event_recorder import record_audit_event
 from services.incident.ai import foundry_client
 from services.incident.bll.incident_ai_service import IncidentAiService
 from services.incident.bll.incident_service import IncidentService

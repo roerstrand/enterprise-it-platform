@@ -74,7 +74,7 @@ dependencies = [
 
 [tool.pytest.ini_options]
     pythonpath = ["."]
-    testpaths = ["tests", "services"]
+    testpaths = ["gateway", "services", "shared", "tests"]
 
 [dependency-groups]
 dev = [

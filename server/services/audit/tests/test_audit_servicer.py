@@ -2,7 +2,7 @@ import asyncio
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-from protos import audit_pb2
+from shared.protos import audit_pb2
 from services.audit.grpc_api.audit_servicer import AuditServiceServicer
 
 class RecordingAuditService:

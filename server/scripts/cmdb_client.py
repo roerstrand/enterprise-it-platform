@@ -1,6 +1,6 @@
 import grpc
-from protos import cmdb_pb2
-from protos import cmdb_pb2_grpc
+from shared.protos import cmdb_pb2
+from shared.protos import cmdb_pb2_grpc
 
 def run():
     with grpc.insecure_channel("localhost:50052") as channel:

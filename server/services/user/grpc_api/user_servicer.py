@@ -1,7 +1,7 @@
 import grpc
 
-from observability.grpc_metrics import track_grpc_metrics
-from protos import user_pb2, user_pb2_grpc
+from shared.observability.grpc_metrics import track_grpc_metrics
+from shared.protos import user_pb2, user_pb2_grpc
 from services.user.bll.user_errors import (
     AdminRequired,
     EmailAlreadyRegistered,

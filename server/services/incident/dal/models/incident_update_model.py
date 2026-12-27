@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from data.base import Base
+from shared.database.base import Base
 
 class IncidentUpdateModel(Base):
     __tablename__ = "incident_updates"

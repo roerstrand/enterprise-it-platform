@@ -1,9 +1,9 @@
 import grpc
 import time
 
-from protos import user_pb2, user_pb2_grpc
-from protos import cmdb_pb2, cmdb_pb2_grpc
-from protos import incident_pb2, incident_pb2_grpc
+from shared.protos import user_pb2, user_pb2_grpc
+from shared.protos import cmdb_pb2, cmdb_pb2_grpc
+from shared.protos import incident_pb2, incident_pb2_grpc
 
 def run():
     with grpc.insecure_channel("localhost:50051") as user_channel:
