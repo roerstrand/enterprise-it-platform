@@ -5,5 +5,6 @@ from data.models import (
     incident_update_model,
     relationship_model,
     team_model,
-    user_model,
 )
+from services.audit.dal.models import audit_log_model
+from services.user.dal.models import user_model

@@ -1,7 +1,8 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from data.models.user_model import UserModel
+from services.user.dal.models.user_model import UserModel
 
 async def get_all_users_from_db(db: AsyncSession):
     result = await db.execute(select(UserModel).order_by(UserModel.id))
@@ -22,7 +23,11 @@ async def get_user_by_email_from_db(db: AsyncSession, email: str):
 async def create_user_in_db(db: AsyncSession, name, email, hashed_password, role="viewer"):
     user = UserModel(name=name, email=email, hashed_password=hashed_password, role=role)
     db.add(user)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        return None
     return user
 
 async def update_user_role_in_db(db: AsyncSession, user_id: int, role: str):
