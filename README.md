@@ -11,8 +11,8 @@ An IT service management platform with incidents, changes, a configuration datab
 | Role checks and the HTTP gateway | `server/routers/demo.py`, `server/auth/` |
 | Incident lifecycle and SLA rules, free of framework code | `server/services/incident/bll/` |
 | Python services divided into gRPC, BLL and DAL | `server/services/` |
-| Calls across services and languages | `server/services/*/clients/`, `server/ChangeService/Services/ChangeServiceImpl.cs`, contracts in `server/protos/` |
-| Tests against a real PostgreSQL | `server/ChangeService.Tests/` |
+| Calls across services and languages | `server/services/*/clients/`, `server/services/change/ChangeService.Grpc/Clients/`, contracts in `server/protos/` |
+| Tests against a real PostgreSQL | `server/services/change/ChangeService.Tests/` |
 | Angular theme, glass cards and session handling | `angular-client/src/styles/`, `angular-client/src/app/shared/`, `angular-client/src/app/auth/` |
 | Why it is built this way | [Architecture decisions](#architecture-decision-records-ard) |
 
@@ -153,7 +153,7 @@ Requires Docker, [uv](https://docs.astral.sh/uv/), .NET 10 with `dotnet-ef`, and
    ```
    cd server
    uv run alembic upgrade head
-   dotnet ef database update --project ChangeService
+   dotnet ef database update --project services/change/ChangeService.Dal --startup-project services/change/ChangeService.Grpc
    ```
 
 4. Start each service in its own terminal, from `server/`:
@@ -163,7 +163,7 @@ Requires Docker, [uv](https://docs.astral.sh/uv/), .NET 10 with `dotnet-ef`, and
    | User | `uv run python -m services.user.grpc_api.user_server` | 50051 |
    | CMDB | `uv run python -m services.cmdb.grpc_api.cmdb_server` | 50052 |
    | Incident | `uv run python -m services.incident.grpc_api.incident_server` | 50053 |
-   | Change | `dotnet run --project ChangeService` | 50054 |
+   | Change | `dotnet run --project services/change/ChangeService.Grpc` | 50054 |
    | Audit | `uv run python -m services.audit.grpc_api.audit_server` | 50055 |
    | Gateway | `uv run uvicorn main:app --reload` | 8000 |
 
@@ -192,7 +192,7 @@ Incident summaries need a language model that runs in Foundry Local. Everything 
 | Part | Command |
 |------|---------|
 | Python | `cd server && uv run pytest` |
-| Change Service | `dotnet test --project server/ChangeService.Tests` (needs Docker, ARD-0021) |
+| Change Service | `dotnet test --project server/services/change/ChangeService.Tests` (needs Docker, ARD-0021) |
 | Angular client | `cd angular-client && npm test -- --watch=false` |
 | Notification Service | `cd server/notification-service && cargo test` (needs Docker) |
 
