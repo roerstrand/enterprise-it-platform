@@ -11,9 +11,9 @@ load_dotenv()
 
 from sqlalchemy import create_engine
 
-from data.database_url import get_database_url
-from data.base import Base
-from data import model_registry
+from shared.database.database_url import get_database_url
+from shared.database.base import Base
+from shared.database import model_registry
 
 def _sync_database_url() -> str:
     return get_database_url().replace("postgresql+asyncpg://", "postgresql://")

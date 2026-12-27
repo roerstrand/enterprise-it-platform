@@ -2,7 +2,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
-from data.base import Base
+from shared.database.base import Base
 
 class UserModel(Base):
 

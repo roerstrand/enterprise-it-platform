@@ -2,8 +2,8 @@ from datetime import datetime
 
 import grpc
 
-from observability.grpc_metrics import track_grpc_metrics
-from protos import incident_pb2, incident_pb2_grpc
+from shared.observability.grpc_metrics import track_grpc_metrics
+from shared.protos import incident_pb2, incident_pb2_grpc
 from services.incident.bll.incident_errors import (
     AssigneeLookupUnavailable,
     AssigneeNotFound,

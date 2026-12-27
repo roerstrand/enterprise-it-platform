@@ -1,6 +1,6 @@
 import asyncio
 
-from data.database import get_db_context
+from shared.database.database import get_db_context
 from services.incident.dal.incident_repository import get_all_incidents_from_db
 from services.incident.grpc_api.incident_service_factory import create_incident_ai_service
 

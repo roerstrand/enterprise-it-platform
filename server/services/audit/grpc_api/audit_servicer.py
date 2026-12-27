@@ -1,5 +1,5 @@
-from observability.grpc_metrics import track_grpc_metrics
-from protos import audit_pb2, audit_pb2_grpc
+from shared.observability.grpc_metrics import track_grpc_metrics
+from shared.protos import audit_pb2, audit_pb2_grpc
 from services.audit.bll.audit_service import AuditService
 
 def _to_event_response(event):

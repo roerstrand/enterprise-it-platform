@@ -4,8 +4,8 @@ import grpc
 from grpc_health.v1 import health, health_pb2, health_pb2_grpc
 from prometheus_client import start_http_server
 
-from observability.tracing import setup_tracing
-from protos import incident_pb2_grpc
+from shared.observability.tracing import setup_tracing
+from shared.protos import incident_pb2_grpc
 from services.incident.grpc_api.incident_service_factory import create_incident_service
 from services.incident.grpc_api.incident_servicer import IncidentServiceServicer
 

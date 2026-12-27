@@ -2,7 +2,7 @@ import os
 
 import grpc
 
-from protos import cmdb_pb2, cmdb_pb2_grpc
+from shared.protos import cmdb_pb2, cmdb_pb2_grpc
 from services.incident.bll.dtos.incident_dtos import AffectedCiDto
 
 CMDB_SERVICE_ADDR = os.getenv("CMDB_SERVICE_ADDR", "localhost:50052")

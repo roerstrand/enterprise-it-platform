@@ -1,6 +1,8 @@
 import asyncio
 
-from auth.security import ROLES, create_access_token, decode_access_token, hash_password, verify_password
+from services.user.bll.password_hashing import hash_password, verify_password
+from shared.security.access_tokens import create_access_token, decode_access_token
+from shared.security.roles import ROLES
 from services.user.bll.user_errors import (
     AdminRequired,
     EmailAlreadyRegistered,

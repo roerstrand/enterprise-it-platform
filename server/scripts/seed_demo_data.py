@@ -3,9 +3,9 @@ import os
 import grpc
 import psycopg2
 
-from protos import user_pb2, user_pb2_grpc
-from protos import cmdb_pb2, cmdb_pb2_grpc
-from protos import incident_pb2, incident_pb2_grpc
+from shared.protos import user_pb2, user_pb2_grpc
+from shared.protos import cmdb_pb2, cmdb_pb2_grpc
+from shared.protos import incident_pb2, incident_pb2_grpc
 
 # Fallback localhost:PORT för körning lokalt via kubectl port-forward - satt till
 # service-DNS-namnen (t.ex. "user-server:50051") när skriptet körs som en pod
