@@ -48,13 +48,11 @@ export class CisList implements OnInit {
             name: ['', Validators.required],
             ciType: ['', Validators.required],
             environment: ['', Validators.required],
-            ownerUserId: [null],
         });
         this.editForm = formBuilder.group({
             name: ['', Validators.required],
             ciType: ['', Validators.required],
             environment: ['', Validators.required],
-            ownerUserId: [null],
         });
 
     }
@@ -85,8 +83,8 @@ export class CisList implements OnInit {
             return;
         }
 
-        const { name, ciType, environment, ownerUserId } = this.form.value;
-        this.ciService.create(name, ciType, environment, ownerUserId).subscribe({
+        const { name, ciType, environment } = this.form.value;
+        this.ciService.create(name, ciType, environment).subscribe({
             next: () => {
                 this.form.reset();
                 this.loadCis();
@@ -100,8 +98,7 @@ export class CisList implements OnInit {
         this.editForm.patchValue({
             name: ci.name,
             ciType: ci.ci_type,
-            environment: ci.environment,
-            ownerUserId: ci.owner_user_id
+            environment: ci.environment
         });
     }
 
@@ -114,8 +111,8 @@ export class CisList implements OnInit {
         if (id === null || this.editForm.invalid) {
             return;
         }
-        const { name, ciType, environment, ownerUserId } = this.editForm.value;
-        this.ciService.update(id, name, ciType, environment, ownerUserId).subscribe({
+        const { name, ciType, environment } = this.editForm.value;
+        this.ciService.update(id, name, ciType, environment).subscribe({
             next: () => {
                 this.editingId.set(null);
                 this.loadCis();

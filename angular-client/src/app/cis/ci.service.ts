@@ -19,21 +19,19 @@ export class CIService {
         return this.http.get<CIDetail>(`${this.baseUrl}/${ciId}`);
     }
 
-    create(name: string, ciType: string, environment: string, ownerUserId: number | null): Observable<CI> {
+    create(name: string, ciType: string, environment: string): Observable<CI> {
         return this.http.post<CI>(this.baseUrl, {
             name,
             ci_type: ciType,
-            environment,
-            owner_user_id: ownerUserId
+            environment
         });
     }
 
-    update(ciId: number, name: string, ciType: string, environment: string, ownerUserId: number | null): Observable<CI> {
+    update(ciId: number, name: string, ciType: string, environment: string): Observable<CI> {
         return this.http.put<CI>(`${this.baseUrl}/${ciId}`, {
             name,
             ci_type: ciType,
-            environment,
-            owner_user_id: ownerUserId
+            environment
         });
     }
 
