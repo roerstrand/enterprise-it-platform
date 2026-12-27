@@ -1,11 +1,11 @@
-using ChangeService.Data;
+using ChangeService.Bll;
+using ChangeService.Dal;
 using ChangeService.Grpc;
-using ChangeService.Services;
 using Grpc.Core;
 
 namespace ChangeService.Tests;
 
-public sealed class ChangeServiceImplTests : IClassFixture<PostgresDatabaseFixture>, IAsyncDisposable
+public sealed class ChangeGrpcServiceTests : IClassFixture<PostgresDatabaseFixture>, IAsyncDisposable
 {
     private const int UnknownChangeId = 999_999;
     private static readonly ServerCallContext UnusedCallContext = null!;
@@ -13,13 +13,14 @@ public sealed class ChangeServiceImplTests : IClassFixture<PostgresDatabaseFixtu
     private readonly PostgresDatabaseFixture _postgresDatabaseFixture;
     private readonly ChangeDbContext _changeDbContext;
     private readonly InMemoryAuditEventRecorder _auditEventRecorder = new();
-    private readonly ChangeServiceImpl _changeService;
+    private readonly ChangeGrpcService _changeService;
 
-    public ChangeServiceImplTests(PostgresDatabaseFixture postgresDatabaseFixture)
+    public ChangeGrpcServiceTests(PostgresDatabaseFixture postgresDatabaseFixture)
     {
         _postgresDatabaseFixture = postgresDatabaseFixture;
         _changeDbContext = postgresDatabaseFixture.CreateChangeDbContext();
-        _changeService = new ChangeServiceImpl(_changeDbContext, _auditEventRecorder);
+        _changeService = new ChangeGrpcService(new ChangeManagementService(
+            new ChangeRepository(_changeDbContext), _auditEventRecorder, new StubConfigurationItemReader()));
     }
 
     public ValueTask DisposeAsync() => _changeDbContext.DisposeAsync();
@@ -123,6 +124,33 @@ public sealed class ChangeServiceImplTests : IClassFixture<PostgresDatabaseFixtu
 
         Assert.Equal(StatusCode.NotFound, exception.StatusCode);
         Assert.Empty(_auditEventRecorder.RecordedEvents);
+    }
+
+    [Fact]
+    public async Task GetChangeWithCI_WithExistingId_ReturnsConfigurationItemAndOwner()
+    {
+        var created = await CreateChangeAsync("Resize database");
+
+        var found = await _changeService.GetChangeWithCI(new ChangeIdRequest { Id = created.Id }, UnusedCallContext);
+
+        Assert.Equal(new ChangeWithCIResponse
+        {
+            Change = created,
+            CiName = "ci-12",
+            CiEnvironment = "production",
+            OwnerName = "Anna Berg",
+            OwnerEmail = "anna@test.com"
+        }, found);
+    }
+
+    [Fact]
+    public async Task GetChangeWithCI_WithUnknownId_ThrowsNotFound()
+    {
+        var exception = await Assert.ThrowsAsync<RpcException>(
+            () => _changeService.GetChangeWithCI(new ChangeIdRequest { Id = UnknownChangeId }, UnusedCallContext));
+
+        Assert.Equal(StatusCode.NotFound, exception.StatusCode);
+        Assert.Equal("Change 999999 not found", exception.Status.Detail);
     }
 
     private Task<ChangeResponse> CreateChangeAsync(string title) =>

@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ChangeService\ChangeService.csproj" />
+    <ProjectReference Include="..\ChangeService.Grpc\ChangeService.Grpc.csproj" />
   </ItemGroup>
 
 </Project>

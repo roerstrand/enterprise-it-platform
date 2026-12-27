@@ -1,5 +1,5 @@
-using ChangeService.Dtos;
-using ChangeService.Services;
+using ChangeService.Bll.Dtos;
+using ChangeService.Grpc.Clients;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 

@@ -1,5 +1,5 @@
-using ChangeService.Dtos;
-using ChangeService.Services;
+using ChangeService.Bll;
+using ChangeService.Bll.Dtos;
 
 namespace ChangeService.Tests;
 

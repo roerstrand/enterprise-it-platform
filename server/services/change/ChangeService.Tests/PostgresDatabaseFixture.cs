@@ -1,4 +1,4 @@
-using ChangeService.Data;
+using ChangeService.Dal;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 
