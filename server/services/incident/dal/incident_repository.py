@@ -1,9 +1,9 @@
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from data.models.incident_model import IncidentModel
+from services.incident.dal.models.incident_model import IncidentModel
 
 async def create_incident_in_db(db: AsyncSession, title: str, description: str, severity: str, ci_id: int):
     incident = IncidentModel(title=title, description=description, severity=severity, ci_id=ci_id)
@@ -116,48 +116,21 @@ async def update_incident_ai_suggested_status(db: AsyncSession, incident_id: int
         incident.ai_suggested_status = suggested_status
         await db.commit()
 
-async def accept_incident_suggested_severity(db: AsyncSession, incident_id: int):
-    result = await db.execute(
-        select(IncidentModel).where(IncidentModel.id == incident_id)
-    )
-    incident = result.scalars().first()
-    if incident and incident.ai_suggested_severity:
-        # AI returnerar UPPERCASE (t.ex. "HIGH"); status/severity lagras alltid lowercase i DB
-        incident.severity = incident.ai_suggested_severity.lower()
-        await db.commit()
-        await db.refresh(incident)
-    return incident
-
-def _apply_sla_timestamps(incident: IncidentModel, new_status: str) -> None:
-    # Sätts bara en gång vardera (first_response_at/resolved_at) - en incident som lämnar och
-    # återvänder till en status ska inte flytta fram sina egna SLA-tidsstämplar.
-    now = datetime.now(timezone.utc)
-    if new_status == "in_progress" and incident.first_response_at is None:
-        incident.first_response_at = now
-    if new_status == "resolved" and incident.resolved_at is None:
-        incident.resolved_at = now
-
-async def accept_incident_suggested_status(db: AsyncSession, incident_id: int):
-    result = await db.execute(
-        select(IncidentModel).where(IncidentModel.id == incident_id)
-    )
-    incident = result.scalars().first()
-    if incident and incident.ai_suggested_status:
-        new_status = incident.ai_suggested_status.lower()
-        incident.status = new_status
-        _apply_sla_timestamps(incident, new_status)
-        await db.commit()
-        await db.refresh(incident)
-    return incident
-
-async def update_incident_status_in_db(db: AsyncSession, incident_id: int, status: str):
+async def update_incident_status_in_db(
+    db: AsyncSession,
+    incident_id: int,
+    status: str,
+    first_response_at: datetime | None,
+    resolved_at: datetime | None,
+):
     result = await db.execute(
         select(IncidentModel).where(IncidentModel.id == incident_id)
     )
     incident = result.scalars().first()
     if incident:
         incident.status = status
-        _apply_sla_timestamps(incident, status)
+        incident.first_response_at = first_response_at
+        incident.resolved_at = resolved_at
         await db.commit()
         # updated_at har onupdate=func.now() (server-side) - måste refreshas explicit efter commit,
         # annars ger senare attributläsning (t.ex. i _to_incident_response) MissingGreenlet i async-läge.

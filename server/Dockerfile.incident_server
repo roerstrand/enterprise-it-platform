@@ -11,4 +11,4 @@ COPY . .
 
 EXPOSE 50053 9103
 
-CMD ["uv", "run", "python", "-m", "grpc_servers.incident_server"]
+CMD ["uv", "run", "python", "-m", "services.incident.grpc_api.incident_server"]

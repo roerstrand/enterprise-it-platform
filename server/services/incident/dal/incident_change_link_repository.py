@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from data.models.incident_change_link_model import IncidentChangeLinkModel
+from services.incident.dal.models.incident_change_link_model import IncidentChangeLinkModel
 
 async def link_change_in_db(db: AsyncSession, incident_id: int, change_id: int, linked_by_user_id: int | None):
     existing = await db.execute(

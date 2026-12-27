@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 # Enda stället policyn definieras. En framtida "gör SLA konfigurerbart" behöver bara byta ut
 # get_sla_target() mot en DB-uppslagning (t.ex. per severity, per kund) - allt annat i den här
-# filen och alla anropare (bara IncidentResponse-byggaren i incident_server.py) förblir oförändrade.
+# filen och alla anropare (bara IncidentDto.from_model i bll/dtos/incident_dtos.py) förblir oförändrade.
 SLA_TARGETS_MINUTES: dict[str, dict[str, int]] = {
     "critical": {"response": 15, "resolution": 4 * 60},
     "high": {"response": 60, "resolution": 8 * 60},
@@ -59,3 +59,16 @@ def compute_sla(
         "state": state,
         "remaining_seconds": remaining_seconds,
     }
+
+def compute_sla_timestamps(
+    new_status: str,
+    first_response_at: datetime | None,
+    resolved_at: datetime | None,
+    now: datetime | None = None,
+) -> tuple[datetime | None, datetime | None]:
+    now = now or datetime.now(timezone.utc)
+    if new_status == "in_progress":
+        first_response_at = first_response_at or now
+    if new_status == "resolved":
+        resolved_at = resolved_at or now
+    return first_response_at, resolved_at
