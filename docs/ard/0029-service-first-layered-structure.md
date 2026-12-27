@@ -32,7 +32,7 @@ shared/              contracts, database setup, tokens, tracing, audit recorder
 - Calls go in one direction: `grpc_api` → `bll` → `dal`.
 - The server file creates the objects and passes them in, so each layer can be tested on its own.
 - Python packages use lower case, for example `services.incident.bll`. The gRPC layer is called `grpc_api`, since the library is already called `grpc`.
-- The Change Service is divided into the .NET projects `ChangeService.Grpc`, `ChangeService.Bll` and `ChangeService.Dal`. The Notification Service has `messaging` instead of `grpc_api`.
+- The Change Service is divided into the .NET projects `ChangeService.Grpc`, `ChangeService.Bll` and `ChangeService.Dal`. The Notification Service has the Rust modules `bll` and `dal`. The code that reads from RabbitMQ stays in `main.rs` until the retry queue (ARD-0028) is built, and then moves to a `messaging` module.
 - The Angular client is the UI layer, and FastAPI is the API layer.
 - One service is moved per pull request, starting with the Audit Service.
 

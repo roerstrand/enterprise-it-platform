@@ -1,7 +1,8 @@
-mod configuration_item_created_event;
-mod notification_repository;
+mod bll;
+mod dal;
 
-use configuration_item_created_event::ConfigurationItemCreatedEvent;
+use bll::configuration_item_created_event::ConfigurationItemCreatedEvent;
+use dal::notification_repository::NotificationRepository;
 use futures_util::StreamExt;
 use lapin::message::Delivery;
 use lapin::options::{
@@ -10,7 +11,6 @@ use lapin::options::{
 };
 use lapin::types::FieldTable;
 use lapin::{Connection, ConnectionProperties, ExchangeKind};
-use notification_repository::NotificationRepository;
 use sqlx::postgres::PgPoolOptions;
 use sqlx::types::Uuid;
 use std::env;
