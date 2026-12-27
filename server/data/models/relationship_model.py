@@ -1,7 +1,7 @@
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
-from data.models.user_model import Base
+from data.base import Base
 
 class CIRelationshipModel(Base):
     __tablename__ = "ci_relationships"
