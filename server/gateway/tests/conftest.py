@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from auth.security import create_access_token
-from main import app
+from gateway.main import app
+from shared.security.access_tokens import create_access_token
 
 @pytest.fixture(autouse=True)
 def secret_key(monkeypatch):

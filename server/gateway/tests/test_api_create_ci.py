@@ -1,7 +1,5 @@
 import pytest
 
-from routers import demo
-
 CI_BODY = {"name": "web-01", "ci_type": "server", "environment": "production"}
 
 
@@ -13,7 +11,7 @@ def created_owner_ids(monkeypatch):
         owner_ids.append(owner_user_id)
         return {}
 
-    monkeypatch.setattr(demo, "create_ci", fake_create_ci)
+    monkeypatch.setattr("gateway.api.configuration_items.create_ci", fake_create_ci)
     return owner_ids
 
 

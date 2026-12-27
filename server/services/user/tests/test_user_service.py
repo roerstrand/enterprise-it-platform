@@ -4,7 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from auth.security import create_access_token, decode_access_token, hash_password
+from services.user.bll.password_hashing import hash_password
+from shared.security.access_tokens import create_access_token, decode_access_token
 from services.user.bll.user_errors import (
     AdminRequired,
     EmailAlreadyRegistered,

@@ -12,8 +12,8 @@ from opentelemetry.instrumentation.grpc import (
 )
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from observability import tracing
-from protos import cmdb_pb2, cmdb_pb2_grpc
+from shared.observability import tracing
+from shared.protos import cmdb_pb2, cmdb_pb2_grpc
 
 
 class EmptyCmdbService(cmdb_pb2_grpc.CmdbServiceServicer):

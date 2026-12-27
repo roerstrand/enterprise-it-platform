@@ -6,7 +6,7 @@ import pytest
 
 RESOLVE_FOREIGN_KEYS = """
 import importlib, sys
-from data.base import Base
+from shared.database.base import Base
 importlib.import_module(sys.argv[1])
 for table in Base.metadata.tables.values():
     for foreign_key in table.foreign_keys:

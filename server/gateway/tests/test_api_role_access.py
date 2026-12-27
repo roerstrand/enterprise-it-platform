@@ -1,20 +1,19 @@
 import pytest
 from jose import jwt
 
-from auth.security import ALGORITHM, create_access_token
-from routers import demo
+from shared.security.access_tokens import ALGORITHM, create_access_token
 
 CI_BODY = {"name": "web-01", "ci_type": "application", "environment": "production"}
 
 MANAGE_ENDPOINTS = [
-    ("post", "/demo/api/cis", CI_BODY, "create_ci"),
-    ("delete", "/demo/api/incidents/1", None, "delete_incident"),
-    ("post", "/demo/api/changes/1/approve", None, "approve_change"),
+    ("post", "/demo/api/cis", CI_BODY, "configuration_items.create_ci"),
+    ("delete", "/demo/api/incidents/1", None, "incidents.delete_incident"),
+    ("post", "/demo/api/changes/1/approve", None, "changes.approve_change"),
 ]
 
 ADMIN_ENDPOINTS = [
-    ("get", "/demo/api/audit", None, "list_audit_events"),
-    ("put", "/demo/api/users/2/role", {"role": "operator"}, "update_user_role"),
+    ("get", "/demo/api/audit", None, "audit_events.list_audit_events"),
+    ("put", "/demo/api/users/2/role", {"role": "operator"}, "users.update_user_role"),
 ]
 
 USERS = [
@@ -29,7 +28,7 @@ def stub_grpc_call(monkeypatch, function_name, result=None):
         calls.append(args)
         return {} if result is None else result
 
-    monkeypatch.setattr(demo, function_name, fake)
+    monkeypatch.setattr(f"gateway.api.{function_name}", fake)
     return calls
 
 @pytest.mark.parametrize("role", ["admin", "operator"])
@@ -93,7 +92,7 @@ def test_protected_endpoint_with_token_without_role_is_unauthorized(client):
 
 
 def test_list_users_as_admin_includes_email_and_role(client, auth_header, monkeypatch):
-    stub_grpc_call(monkeypatch, "list_users", result=USERS)
+    stub_grpc_call(monkeypatch, "users.list_users", result=USERS)
 
     response = client.get("/demo/api/users", headers=auth_header("admin"))
 
@@ -102,7 +101,7 @@ def test_list_users_as_admin_includes_email_and_role(client, auth_header, monkey
 
 @pytest.mark.parametrize("role", ["operator", "viewer"])
 def test_list_users_as_operator_or_viewer_hides_email_and_role(client, auth_header, monkeypatch, role):
-    stub_grpc_call(monkeypatch, "list_users", result=USERS)
+    stub_grpc_call(monkeypatch, "users.list_users", result=USERS)
 
     response = client.get("/demo/api/users", headers=auth_header(role))
 

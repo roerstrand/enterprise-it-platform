@@ -1,6 +1,6 @@
 import pytest
 
-from data.database_url import get_database_url
+from shared.database.database_url import get_database_url
 
 
 def test_get_database_url_when_set_returns_value(monkeypatch):
