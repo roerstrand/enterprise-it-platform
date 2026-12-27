@@ -16,7 +16,7 @@ for table in Base.metadata.tables.values():
 @pytest.mark.parametrize(
     "server_module",
     [
-        "grpc_servers.user_server",
+        "services.user.grpc_api.user_server",
         "grpc_servers.cmdb_server",
         "grpc_servers.incident_server",
         "services.audit.grpc_api.audit_server",
