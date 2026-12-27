@@ -10,3 +10,6 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 sqlx = { version = "0.9.1", features = ["postgres", "runtime-tokio", "uuid", "sqlx-toml"] }
 tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
+
+[dev-dependencies]
+testcontainers-modules = { version = "0.16.0", features = ["postgres"] }
