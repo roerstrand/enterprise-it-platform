@@ -216,9 +216,7 @@ class CmdbServiceServicer(cmdb_pb2_grpc.CmdbServiceServicer):
                 return cmdb_pb2.CIResponse()
             before_snapshot = {"name": before.name, "ci_type": before.ci_type, "environment": before.environment}
 
-            owner_team_id = request.owner_team_id if request.HasField("owner_team_id") else None
-            owner_user_id = request.owner_user_id if request.HasField("owner_user_id") else None
-            ci = await update_ci_in_db(db, request.id, request.name, request.ci_type, request.environment, owner_team_id, owner_user_id)
+            ci = await update_ci_in_db(db, request.id, request.name, request.ci_type, request.environment)
             if not ci:
                 # Race: CI:et togs bort mellan "before"-hämtningen ovan och update_ci_in_db
                 context.set_code(grpc.StatusCode.NOT_FOUND)

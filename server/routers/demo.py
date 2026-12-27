@@ -314,14 +314,14 @@ async def api_get_ci(ci_id: int, user: CurrentUser = Depends(get_current_user)):
 @router.post("/api/cis")
 async def api_create_ci(ci: CICreateSchema, user: CurrentUser = Depends(manage)):
     try:
-        return await create_ci(ci.name, ci.ci_type, ci.environment, ci.owner_user_id, user.id, user.email)
+        return await create_ci(ci.name, ci.ci_type, ci.environment, user.id, user.id, user.email)
     except CmdbServiceUnavailable:
         raise HTTPException(status_code=503, detail="gRPC service is down")
 
 @router.put("/api/cis/{ci_id}")
 async def api_update_ci(ci_id: int, ci: CIEditSchema, user: CurrentUser = Depends(manage)):
     try:
-        return await update_ci(ci_id, ci.name, ci.ci_type, ci.environment, ci.owner_user_id, user.id, user.email)
+        return await update_ci(ci_id, ci.name, ci.ci_type, ci.environment, user.id, user.email)
     except CmdbServiceUnavailable:
         raise HTTPException(status_code=503, detail="gRPC service is down")
 

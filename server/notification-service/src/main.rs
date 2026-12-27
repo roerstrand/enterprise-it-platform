@@ -1,17 +1,20 @@
 mod configuration_item_created_event;
+mod notification_repository;
 
 use configuration_item_created_event::ConfigurationItemCreatedEvent;
 use futures_util::StreamExt;
-use std::env;
-use std::error::Error;
-
+use lapin::message::Delivery;
 use lapin::options::{
     BasicAckOptions, BasicConsumeOptions, BasicRejectOptions, ExchangeDeclareOptions,
     QueueBindOptions, QueueDeclareOptions,
 };
 use lapin::types::FieldTable;
 use lapin::{Connection, ConnectionProperties, ExchangeKind};
+use notification_repository::NotificationRepository;
 use sqlx::postgres::PgPoolOptions;
+use sqlx::types::Uuid;
+use std::env;
+use std::error::Error;
 
 const EXCHANGE: &str = "cmdb_events";
 const ROUTING_KEY: &str = "ci.created";
@@ -22,7 +25,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let database_url = env::var("DATABASE_URL")?;
     let database_pool = PgPoolOptions::new().connect(&database_url).await?;
     sqlx::migrate!().run(&database_pool).await?;
-
+    let notification_repository = NotificationRepository::new(database_pool);
     println!("Database is ready");
 
     let rabbitmq_url = env::var("RABBITMQ_URL")?;
@@ -78,10 +81,22 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     while let Some(delivery) = consumer.next().await {
         let delivery = delivery?;
-
+        let Some(event_id) = read_event_id(&delivery) else {
+            eprintln!("Rejected message without a valid event ID");
+            delivery
+                .reject(BasicRejectOptions { requeue: false })
+                .await?;
+            continue;
+        };
         match ConfigurationItemCreatedEvent::from_json(&delivery.data) {
             Ok(event) => {
-                println!("{}", event.notification_text());
+                let text = event.notification_text();
+
+                if notification_repository.save(event_id, &text).await? {
+                    println!("Saved: {text}");
+                } else {
+                    println!("Skipped duplicate: {text}");
+                }
                 delivery.ack(BasicAckOptions::default()).await?;
             }
             Err(error) => {
@@ -94,4 +109,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
     }
 
     Ok(())
+}
+
+fn read_event_id(delivery: &Delivery) -> Option<Uuid> {
+    let message_id = delivery.properties.message_id().as_ref()?;
+    Uuid::parse_str(message_id.as_str()).ok()
 }

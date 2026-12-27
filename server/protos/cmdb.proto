@@ -39,12 +39,11 @@ message CreateCIRequest {
 }
 
 message UpdateCIRequest {
+    reserved 5, 6;
     int32 id = 1;
     string name = 2;
     string ci_type = 3;
     string environment = 4;
-    optional int32 owner_team_id = 5;
-    optional int32 owner_user_id = 6;
     int32 actor_user_id = 7;
     string actor_email = 8;
 }
