@@ -7,9 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Protobuf Include="..\protos\change.proto" GrpcServices="Server" />
-    <Protobuf Include="..\protos\cmdb.proto" GrpcServices="Client" />
-    <Protobuf Include="..\protos\audit.proto" GrpcServices="Client" />
+    <Protobuf Include="..\..\..\protos\change.proto" GrpcServices="Server" />
+    <Protobuf Include="..\..\..\protos\cmdb.proto" GrpcServices="Client" />
+    <Protobuf Include="..\..\..\protos\audit.proto" GrpcServices="Client" />
   </ItemGroup>
 
   <ItemGroup>
@@ -18,7 +18,10 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChangeService.Bll\ChangeService.Bll.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-namespace ChangeService.Dtos;
+namespace ChangeService.Bll.Dtos;
 
 public sealed record ChangeAuditEvent(
     int ActorUserId,

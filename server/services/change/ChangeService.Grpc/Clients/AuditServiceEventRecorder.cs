@@ -1,9 +1,11 @@
 using System.Text.Json;
 using AuditService.Grpc;
-using ChangeService.Dtos;
+using ChangeService.Bll;
+using ChangeService.Bll.Dtos;
 using Grpc.Net.Client;
+using AuditServiceClient = AuditService.Grpc.AuditService.AuditServiceClient;
 
-namespace ChangeService.Services;
+namespace ChangeService.Grpc.Clients;
 
 public sealed class AuditServiceEventRecorder : IAuditEventRecorder
 {
@@ -21,7 +23,7 @@ public sealed class AuditServiceEventRecorder : IAuditEventRecorder
         try
         {
             using var channel = GrpcChannel.ForAddress($"http://{_auditServiceAddress}");
-            var auditServiceClient = new AuditService.Grpc.AuditService.AuditServiceClient(channel);
+            var auditServiceClient = new AuditServiceClient(channel);
             await auditServiceClient.RecordAuditEventAsync(new RecordAuditEventRequest
             {
                 ActorUserId = changeAuditEvent.ActorUserId,

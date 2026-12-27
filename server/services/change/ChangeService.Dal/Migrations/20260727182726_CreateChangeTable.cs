@@ -3,7 +3,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace ChangeService.Migrations
+namespace ChangeService.Dal.Migrations
 {
     /// <inheritdoc />
     public partial class CreateChangeTable : Migration

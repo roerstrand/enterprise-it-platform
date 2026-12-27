@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using ChangeService.Models;
+using ChangeService.Dal.Models;
 
-namespace ChangeService.Data;
+namespace ChangeService.Dal;
 
 public class ChangeDbContext : DbContext
 {

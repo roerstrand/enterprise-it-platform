@@ -1,6 +1,6 @@
-using ChangeService.Dtos;
+using ChangeService.Bll.Dtos;
 
-namespace ChangeService.Services;
+namespace ChangeService.Bll;
 
 public interface IAuditEventRecorder
 {

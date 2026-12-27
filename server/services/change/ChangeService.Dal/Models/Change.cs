@@ -1,4 +1,4 @@
-namespace ChangeService.Models;
+namespace ChangeService.Dal.Models;
 
 public class Change
 {
