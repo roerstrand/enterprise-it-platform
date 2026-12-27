@@ -17,13 +17,13 @@ def created_owner_ids(monkeypatch):
     return owner_ids
 
 
-def test_create_ci_without_owner_uses_logged_in_user(client, auth_header, created_owner_ids):
+def test_create_ci_uses_logged_in_user_as_owner(client, auth_header, created_owner_ids):
     client.post("/demo/api/cis", json=CI_BODY, headers=auth_header("admin"))
 
     assert created_owner_ids == [1]
 
 
-def test_create_ci_with_owner_keeps_chosen_owner(client, auth_header, created_owner_ids):
+def test_create_ci_ignores_other_owner_in_request(client, auth_header, created_owner_ids):
     client.post("/demo/api/cis", json={**CI_BODY, "owner_user_id": 2}, headers=auth_header("admin"))
 
-    assert created_owner_ids == [2]
+    assert created_owner_ids == [1]
