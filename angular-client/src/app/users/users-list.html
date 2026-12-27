@@ -10,6 +10,11 @@
       <div class="loading-container">
         <mat-spinner diameter="40" aria-label="Loading" />
       </div>
+    } @else if (loadFailed()) {
+      <div class="load-error">
+        <p class="error-text" role="alert">Could not load the users. The server did not answer correctly.</p>
+        <button mat-flat-button type="button" (click)="loadUsers()">Try again</button>
+      </div>
     } @else if (users().length === 0) {
       <p class="empty-state" role="status">No users yet.</p>
     } @else {

@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from data.models.user_model import UserModel
 
 async def get_all_users_from_db(db: AsyncSession):
-    result = await db.execute(select(UserModel))
+    result = await db.execute(select(UserModel).order_by(UserModel.id))
     return result.scalars().all()
 
 async def get_user_by_id_from_db(db: AsyncSession, user_id):
