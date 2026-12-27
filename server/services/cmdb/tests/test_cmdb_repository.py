@@ -1,8 +1,8 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from data.models.ci_model import ConfigurationItemModel
-from repositories.cmdb_repository import update_ci_in_db
+from services.cmdb.dal.models.ci_model import ConfigurationItemModel
+from services.cmdb.dal.cmdb_repository import update_ci_in_db
 
 
 def test_update_ci_keeps_owner():

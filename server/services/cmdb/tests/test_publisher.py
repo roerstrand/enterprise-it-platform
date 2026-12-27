@@ -1,7 +1,7 @@
 import uuid
 from unittest.mock import MagicMock
 
-from messaging import publisher
+from services.cmdb.messaging import publisher
 
 def publish_and_get_message_id(monkeypatch):
     connection = MagicMock()

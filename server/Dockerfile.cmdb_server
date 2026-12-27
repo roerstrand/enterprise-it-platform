@@ -11,4 +11,4 @@ COPY . .
 
 EXPOSE 50052 9102
 
-CMD ["uv", "run", "python", "-m", "grpc_servers.cmdb_server"]
+CMD ["uv", "run", "python", "-m", "services.cmdb.grpc_api.cmdb_server"]
