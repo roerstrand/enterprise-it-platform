@@ -1,6 +1,6 @@
 # enterprise-it-platform
 
-An IT service management platform with incidents, changes, a configuration database (CMDB) and an audit log. It is built as gRPC microservices in Python and C#, with an Angular client.
+An IT service management platform with incidents, changes, a configuration database (CMDB) and an audit log. It is built as microservices in Python, C# and Rust that communicate over gRPC and RabbitMQ, with an Angular client.
 
 ![Operations dashboard in the light theme](docs/screenshots/dashboard.jpg)
 
@@ -67,17 +67,19 @@ flowchart LR
     Incident -.->|summary| Llm[Local language model]
     Cmdb -.->|cache| Redis[(Redis)]
     Cmdb -.->|events| Rabbit[(RabbitMQ)]
+    Rabbit -.->|ci.created| Notification[Notification Service<br/>Rust, in progress]
 ```
 
-All five services store their data in one PostgreSQL database. The CMDB, Incident and Change services also record events in the Audit Service, which is left out of the diagram.
+The five gRPC services store their data in one PostgreSQL database. The CMDB, Incident and Change services also record events in the Audit Service, which is left out of the diagram.
 
+- **Notification Service (in progress):** a Rust service that reads `ci.created` events from RabbitMQ and prints a notification text. Its table exists in an own schema, but notifications are not saved yet (ARD-0023, ARD-0024).
 - **Contracts:** all calls between services use gRPC, with shared `.proto` files. The FastAPI gateway is the only HTTP entry point for the client (ARD-0005).
 - **Layers in the Python services:** gRPC server → repository → model, with rules in `server/domain/`. ARD-0002 describes the principle.
 - **Access:** JWT login with the roles admin, operator and viewer, checked on the server for each endpoint. The client only hides what a role cannot use (ARD-0006, ARD-0016).
 - **Incident lifecycle:** strictly forward, open → in progress → resolved → closed (ARD-0017).
 - **Audit:** an append-only log shared by the Python and C# services (ARD-0018).
 - **Failures:** Redis and RabbitMQ are optional at runtime. An outage never fails a change that is already saved (ARD-0013, ARD-0014, ARD-0015).
-- **Observability:** Prometheus metrics from the gateway and the Python services, Grafana, and OpenTelemetry traces in Jaeger (ARD-0008).
+- **Observability:** Prometheus metrics from the gateway and the Python services, found through the Kubernetes API in the cluster (ARD-0027), and OpenTelemetry traces of the calls between the Python services in Jaeger (ARD-0008).
 - **Client:** Angular 21 with Material, light and dark theme (ARD-0025), and WCAG 2.2 level AAA as the accessibility target (ARD-0026).
 
 ## Repository layout
@@ -85,7 +87,7 @@ All five services store their data in one PostgreSQL database. The CMDB, Inciden
 | Folder | Content |
 |--------|---------|
 | `angular-client/` | Angular client |
-| `server/` | Python services, FastAPI gateway, Change Service in C# and the shared `.proto` files |
+| `server/` | Python services, FastAPI gateway, Change Service in C#, Notification Service in Rust and the shared `.proto` files |
 | `k8s/` | Kubernetes manifests for a local cluster |
 | `terraform/` | Azure resource group, container registry and GitHub Actions identity |
 | `docs/ard/` | Architecture decisions |
@@ -117,8 +119,12 @@ One file per decision, numbered `000X-title.md`.
 | [0019](docs/ard/0019-terraform-azure-infrastructure.md) | Terraform-provisioned Azure infrastructure (start of the AKS migration) | Proposed |
 | [0020](docs/ard/0020-require-database-url.md) | Require DATABASE_URL instead of falling back to SQLite | Accepted |
 | [0021](docs/ard/0021-testcontainers-for-change-service-tests.md) | Testcontainers with PostgreSQL for Change Service tests | Accepted |
+| [0022](docs/ard/0022-transactional-outbox-for-domain-events.md) | Transactional outbox for domain events | Accepted |
+| [0023](docs/ard/0023-notification-service-in-rust.md) | Notification Service implemented in Rust | Accepted |
+| [0024](docs/ard/0024-own-schema-for-notification-service.md) | Own PostgreSQL schema for the Notification Service | Accepted |
 | [0025](docs/ard/0025-glass-card-design-system.md) | Glass card design system for the Angular client | Accepted |
 | [0026](docs/ard/0026-wcag-aaa-as-accessibility-target.md) | WCAG 2.2 level AAA as the accessibility target | Accepted |
+| [0027](docs/ard/0027-prometheus-discovery-through-kubernetes.md) | Prometheus finds services through the Kubernetes API | Accepted |
 
 New decision: copy the [template](docs/ard/0001-template.md), number it next in sequence and fill it in.
 
@@ -158,6 +164,14 @@ Requires Docker, [uv](https://docs.astral.sh/uv/), .NET 10 with `dotnet-ef`, and
    | Audit | `uv run python -m grpc_servers.audit_server` | 50055 |
    | Gateway | `uv run uvicorn main:app --reload` | 8000 |
 
+   The Notification Service is optional and needs [Rust](https://rustup.rs/). It does not read `.env`, so set the variables in the terminal and start it from `server/notification-service/`:
+
+   ```powershell
+   $env:DATABASE_URL = "postgresql://devuser:devpass@localhost:5433/microservices"
+   $env:RABBITMQ_URL = "amqp://guest:guest@localhost:5672"
+   cargo run
+   ```
+
 5. Optional: add sample data with `uv run python -m scripts.seed_demo_data`. **It empties the tables first.** The script lists the test users and their password.
 
 6. Start the client and open `http://localhost:4200`:
@@ -177,8 +191,9 @@ Incident summaries need a language model that runs in Foundry Local. Everything 
 | Python | `cd server && uv run pytest` |
 | Change Service | `dotnet test --project server/ChangeService.Tests` (needs Docker, ARD-0021) |
 | Angular client | `cd angular-client && npm test -- --watch=false` |
+| Notification Service | `cd server/notification-service && cargo test` |
 
-All three run in GitHub Actions on every pull request and on every push to `main`. The Angular job also builds the client.
+All four run in GitHub Actions on every pull request and on every push to `main`. The Angular job also builds the client.
 
 ## Deployment status
 
@@ -191,7 +206,8 @@ Nothing is running in Azure by default. The resources are removed with `terrafor
 ## Known limitations
 
 - The services share one PostgreSQL instance, and the Python services share one schema.
-- RabbitMQ events are published after the database commit, so an event can be lost if the broker is down at that moment.
+- RabbitMQ events are published after the database commit, so an event can be lost if the broker is down at that moment. An outbox is decided but not built (ARD-0022).
 - Role changes in the User Service are not recorded in the audit log.
+- Grafana starts without data sources or dashboards. The Change Service and the Notification Service have no metrics or traces yet, and traces do not include the gateway.
 - The Angular client has no production address for the gateway yet (`environment.prod.ts`).
 - Accessibility is checked with automated tools. A review with screen reader users has not been done.

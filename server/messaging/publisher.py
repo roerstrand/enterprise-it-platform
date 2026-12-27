@@ -1,5 +1,6 @@
 import json
 import os
+import uuid
 import pika
 
 RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
@@ -13,6 +14,7 @@ def publish_event(exchange: str, routing_key: str, message: dict):
         routing_key=routing_key,
         body=json.dumps(message),
 
-    properties=pika.BasicProperties(content_type="application/json", delivery_mode=2),
+    properties=pika.BasicProperties(content_type="application/json", delivery_mode=2, message_id=str(uuid.uuid4())
+                                    ),
     )
     connection.close()
