@@ -1,9 +1,9 @@
 from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from data.models.ci_model import ConfigurationItemModel
-from data.models.relationship_model import CIRelationshipModel
-from data.models.team_model import TeamModel
+from services.cmdb.dal.models.ci_model import ConfigurationItemModel
+from services.cmdb.dal.models.relationship_model import CIRelationshipModel
+from services.cmdb.dal.models.team_model import TeamModel
 
 async def create_ci_in_db(db: AsyncSession, name: str, ci_type: str, environment: str, owner_team_id: int | None = None, owner_user_id: int | None = None):
     ci = ConfigurationItemModel(name=name, ci_type=ci_type, environment=environment, owner_team_id=owner_team_id, owner_user_id=owner_user_id)
