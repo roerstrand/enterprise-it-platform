@@ -18,23 +18,23 @@ jobs:
         # include: en rad per image - matrix kör jobbet en gång per rad, parallellt
         include:
           - name: user-server
-            dockerfile: Dockerfile.user_server
+            dockerfile: services/user/Dockerfile
           - name: cmdb-server
-            dockerfile: Dockerfile.cmdb_server
+            dockerfile: services/cmdb/Dockerfile
           - name: incident-server
-            dockerfile: Dockerfile.incident_server
+            dockerfile: services/incident/Dockerfile
           - name: audit-server
-            dockerfile: Dockerfile.audit_server
+            dockerfile: services/audit/Dockerfile
           - name: fastapi-app
-            dockerfile: Dockerfile.fastapi
+            dockerfile: gateway/Dockerfile
           - name: change-service
-            dockerfile: Dockerfile.changeservice
+            dockerfile: services/change/Dockerfile
 
     steps:
       - uses: actions/checkout@v4 # hämtar repot in i runnern
 
       - name: Build ${{ matrix.name }}
-        run: docker build -f server/${{ matrix.dockerfile }} -t enterpriseitplatformacr.azurecr.io/${{ matrix.name }}:latest server/
+        run: docker build -f ${{ matrix.dockerfile }} -t enterpriseitplatformacr.azurecr.io/${{ matrix.name }}:latest .
 
       - name: Log in to Azure via OIDC
         if: vars.ACR_ENABLED == 'true'

@@ -20,6 +20,15 @@ services/<service>/
   tests/
 ```
 
+The repository root is divided in the same way:
+
+```
+ui/angular-client/   the Angular client
+gateway/             the FastAPI gateway: api, auth, middleware, schemas, grpc_clients
+services/            one folder per service, each with its own Dockerfile
+shared/              contracts, database setup, tokens, tracing, audit recorder
+```
+
 - Calls go in one direction: `grpc_api` → `bll` → `dal`.
 - The server file creates the objects and passes them in, so each layer can be tested on its own.
 - Python packages use lower case, for example `services.incident.bll`. The gRPC layer is called `grpc_api`, since the library is already called `grpc`.
