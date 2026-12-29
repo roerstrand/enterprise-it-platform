@@ -116,7 +116,16 @@ pub async fn retry_or_move_to_dead_letter_queue(
     delivery: &Delivery,
     reason: &str,
 ) -> Result<(), lapin::Error> {
-    todo!()
+    let failed_attempts = count_failed_attempts(delivery) + 1;
+
+    if failed_attempts >= MAX_FAILED_ATTEMPTS {
+        return move_to_dead_letter_queue(channel, delivery, reason).await;
+    }
+
+    delivery
+        .reject(BasicRejectOptions { requeue: false })
+        .await?;
+    Ok(())
 }
 
 #[cfg(test)]
