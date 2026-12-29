@@ -1,9 +1,0 @@
-.venv
-__pycache__
-**/__pycache__
-ChangeService/bin
-ChangeService/obj
-ChangeClient/bin
-ChangeClient/obj
-ChangeService.Tests
-notification-service

@@ -1,6 +1,6 @@
 # Photo sources
 
-The photos in `angular-client/public/images/photos` come from Unsplash and are used under the [Unsplash License](https://unsplash.com/license).
+The photos in `ui/angular-client/public/images/photos` come from Unsplash and are used under the [Unsplash License](https://unsplash.com/license).
 
 | File | Source |
 | --- | --- |

@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/server/ChangeService/ChangeService.csproj",
+                "${workspaceFolder}/services/change/ChangeService.Grpc/ChangeService.Grpc.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/server/ChangeService/ChangeService.csproj",
+                "${workspaceFolder}/services/change/ChangeService.Grpc/ChangeService.Grpc.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -33,7 +33,7 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/server/ChangeService/ChangeService.csproj"
+                "${workspaceFolder}/services/change/ChangeService.Grpc/ChangeService.Grpc.csproj"
             ],
             "problemMatcher": "$msCompile"
         }

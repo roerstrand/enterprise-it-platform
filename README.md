@@ -8,11 +8,12 @@ An IT service management platform with incidents, changes, a configuration datab
 
 | Topic | Where |
 |-------|-------|
-| Role checks and the HTTP gateway | `server/routers/demo.py`, `server/auth/` |
-| Incident lifecycle and SLA rules, free of framework code | `server/domain/` |
-| Calls across services and languages | `server/grpc_servers/`, `server/ChangeService/Services/ChangeServiceImpl.cs`, contracts in `server/protos/` |
-| Tests against a real PostgreSQL | `server/ChangeService.Tests/` |
-| Angular theme, glass cards and session handling | `angular-client/src/styles/`, `angular-client/src/app/shared/`, `angular-client/src/app/auth/` |
+| Role checks and the HTTP gateway | `gateway/api/`, `gateway/auth/` |
+| Incident lifecycle and SLA rules, free of framework code | `services/incident/bll/` |
+| Python services divided into gRPC, BLL and DAL | `services/` |
+| Calls across services and languages | `services/*/clients/`, `services/change/ChangeService.Grpc/Clients/`, contracts in `shared/protos/` |
+| Tests against a real PostgreSQL | `services/change/ChangeService.Tests/` |
+| Angular theme, glass cards and session handling | `ui/angular-client/src/styles/`, `ui/angular-client/src/app/shared/`, `ui/angular-client/src/app/auth/` |
 | Why it is built this way | [Architecture decisions](#architecture-decision-records-ard) |
 
 <details>
@@ -74,7 +75,7 @@ The five gRPC services store their data in one PostgreSQL database. The CMDB, In
 
 - **Notification Service (in progress):** a Rust service that reads `ci.created` events from RabbitMQ and stores one notification per event in its own schema (ARD-0023, ARD-0024). Notifications are not shown in the client yet.
 - **Contracts:** all calls between services use gRPC, with shared `.proto` files. The FastAPI gateway is the only HTTP entry point for the client (ARD-0005).
-- **Layers in the Python services:** gRPC server → repository → model, with rules in `server/domain/`. ARD-0002 describes the principle.
+- **Layers:** each service gets its own folder with a gRPC layer, a business layer (BLL) and a data layer (DAL) (ARD-0029). `tests/test_layer_dependencies.py` fails if a Python layer imports one above it, or if a service imports another service.
 - **Access:** JWT login with the roles admin, operator and viewer, checked on the server for each endpoint. The client only hides what a role cannot use (ARD-0006, ARD-0016).
 - **Incident lifecycle:** strictly forward, open → in progress → resolved → closed (ARD-0017).
 - **Audit:** an append-only log shared by the Python and C# services (ARD-0018).
@@ -86,8 +87,13 @@ The five gRPC services store their data in one PostgreSQL database. The CMDB, In
 
 | Folder | Content |
 |--------|---------|
-| `angular-client/` | Angular client |
-| `server/` | Python services, FastAPI gateway, Change Service in C#, Notification Service in Rust and the shared `.proto` files |
+| `ui/angular-client/` | Angular client |
+| `gateway/` | FastAPI gateway: endpoints per resource, middleware, role checks and gRPC clients |
+| `services/` | One folder per service: Python (user, cmdb, incident, audit), C# (change) and Rust (notification) |
+| `shared/` | `.proto` files, database setup, tokens, tracing and the audit recorder |
+| `alembic/` | Database migrations for the Python services |
+| `scripts/` | Sample data and tools for manual use |
+| `tests/` | Tests that guard the division into layers |
 | `k8s/` | Kubernetes manifests for a local cluster |
 | `terraform/` | Azure resource group, container registry and GitHub Actions identity |
 | `docs/ard/` | Architecture decisions |
@@ -126,6 +132,7 @@ One file per decision, numbered `000X-title.md`.
 | [0026](docs/ard/0026-wcag-aaa-as-accessibility-target.md) | WCAG 2.2 level AAA as the accessibility target | Accepted |
 | [0027](docs/ard/0027-prometheus-discovery-through-kubernetes.md) | Prometheus finds services through the Kubernetes API | Accepted |
 | [0028](docs/ard/0028-retry-queue-for-failed-events.md) | Retry queue and dead-letter queue for failed events | Accepted |
+| [0029](docs/ard/0029-service-first-layered-structure.md) | One folder per service, with gRPC, BLL and DAL inside | Accepted |
 
 New decision: copy the [template](docs/ard/0001-template.md), number it next in sequence and fill it in.
 
@@ -149,23 +156,22 @@ Requires Docker, [uv](https://docs.astral.sh/uv/), .NET 10 with `dotnet-ef`, and
 3. Create the tables:
 
    ```
-   cd server
    uv run alembic upgrade head
-   dotnet ef database update --project ChangeService
+   dotnet ef database update --project services/change/ChangeService.Dal --startup-project services/change/ChangeService.Grpc
    ```
 
-4. Start each service in its own terminal, from `server/`:
+4. Start each service in its own terminal, from the repository root:
 
    | Service | Command | Port |
    |---------|---------|------|
-   | User | `uv run python -m grpc_servers.user_server` | 50051 |
-   | CMDB | `uv run python -m grpc_servers.cmdb_server` | 50052 |
-   | Incident | `uv run python -m grpc_servers.incident_server` | 50053 |
-   | Change | `dotnet run --project ChangeService` | 50054 |
-   | Audit | `uv run python -m grpc_servers.audit_server` | 50055 |
-   | Gateway | `uv run uvicorn main:app --reload` | 8000 |
+   | User | `uv run python -m services.user.grpc_api.user_server` | 50051 |
+   | CMDB | `uv run python -m services.cmdb.grpc_api.cmdb_server` | 50052 |
+   | Incident | `uv run python -m services.incident.grpc_api.incident_server` | 50053 |
+   | Change | `dotnet run --project services/change/ChangeService.Grpc` | 50054 |
+   | Audit | `uv run python -m services.audit.grpc_api.audit_server` | 50055 |
+   | Gateway | `uv run uvicorn gateway.main:app --reload` | 8000 |
 
-   The Notification Service is optional and needs [Rust](https://rustup.rs/). It does not read `.env`, so set the variables in the terminal and start it from `server/notification-service/`:
+   The Notification Service is optional and needs [Rust](https://rustup.rs/). It does not read `.env`, so set the variables in the terminal and start it from `services/notification/`:
 
    ```powershell
    $env:DATABASE_URL = "postgresql://devuser:devpass@localhost:5433/microservices"
@@ -178,7 +184,7 @@ Requires Docker, [uv](https://docs.astral.sh/uv/), .NET 10 with `dotnet-ef`, and
 6. Start the client and open `http://localhost:4200`:
 
    ```
-   cd angular-client
+   cd ui/angular-client
    npm ci
    npm start
    ```
@@ -189,10 +195,10 @@ Incident summaries need a language model that runs in Foundry Local. Everything 
 
 | Part | Command |
 |------|---------|
-| Python | `cd server && uv run pytest` |
-| Change Service | `dotnet test --project server/ChangeService.Tests` (needs Docker, ARD-0021) |
-| Angular client | `cd angular-client && npm test -- --watch=false` |
-| Notification Service | `cd server/notification-service && cargo test` (needs Docker) |
+| Python | `uv run pytest` |
+| Change Service | `dotnet test --project services/change/ChangeService.Tests` (needs Docker, ARD-0021) |
+| Angular client | `cd ui/angular-client && npm test -- --watch=false` |
+| Notification Service | `cd services/notification && cargo test` (needs Docker) |
 
 All four run in GitHub Actions on every pull request and on every push to `main`. The Angular job also builds the client.
 
