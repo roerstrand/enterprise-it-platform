@@ -1,7 +1,10 @@
-use lapin::Channel;
 use lapin::message::Delivery;
-use lapin::options::QueueDeclareOptions;
+use lapin::options::{
+    BasicAckOptions, BasicPublishOptions, BasicRejectOptions, ConfirmSelectOptions,
+    QueueDeclareOptions,
+};
 use lapin::types::{AMQPValue, FieldTable};
+use lapin::{BasicProperties, Channel};
 use std::time::Duration;
 
 pub const MAIN_QUEUE: &str = "notification_service.ci_created";
@@ -73,7 +76,39 @@ pub async fn move_to_dead_letter_queue(
     delivery: &Delivery,
     reason: &str,
 ) -> Result<(), lapin::Error> {
-    todo!()
+    let properties = add_failure_reason(delivery, reason);
+
+    channel
+        .confirm_select(ConfirmSelectOptions::default())
+        .await?;
+    let confirmation = channel
+        .basic_publish(
+            "".into(),
+            DEAD_LETTER_QUEUE.into(),
+            BasicPublishOptions::default(),
+            &delivery.data,
+            properties,
+        )
+        .await?
+        .await?;
+
+    if confirmation.is_ack() {
+        delivery.ack(BasicAckOptions::default()).await?;
+    } else {
+        delivery
+            .reject(BasicRejectOptions { requeue: false })
+            .await?;
+    }
+    Ok(())
+}
+
+fn add_failure_reason(delivery: &Delivery, reason: &str) -> BasicProperties {
+    let mut headers = delivery.properties.headers().clone().unwrap_or_default();
+    headers.insert(
+        "x-failure-reason".into(),
+        AMQPValue::LongString(reason.into()),
+    );
+    delivery.properties.clone().with_headers(headers)
 }
 
 #[cfg(test)]
