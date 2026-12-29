@@ -8,9 +8,9 @@ use lapin::{BasicProperties, Channel};
 use std::time::Duration;
 
 pub const MAIN_QUEUE: &str = "notification_service.ci_created";
-
 pub const RETRY_QUEUE: &str = "notification_service.ci_created.retry";
 pub const DEAD_LETTER_QUEUE: &str = "notification_service.ci_created.dead_letter";
+pub const MAX_FAILED_ATTEMPTS: i64 = 5;
 
 pub async fn declare_queues(channel: &Channel, retry_delay: Duration) -> Result<(), lapin::Error> {
     let main_arguments = forward_rejected_messages_to(RETRY_QUEUE);
@@ -109,6 +109,14 @@ fn add_failure_reason(delivery: &Delivery, reason: &str) -> BasicProperties {
         AMQPValue::LongString(reason.into()),
     );
     delivery.properties.clone().with_headers(headers)
+}
+
+pub async fn retry_or_move_to_dead_letter_queue(
+    channel: &Channel,
+    delivery: &Delivery,
+    reason: &str,
+) -> Result<(), lapin::Error> {
+    todo!()
 }
 
 #[cfg(test)]
@@ -224,5 +232,42 @@ mod tests {
             headers.inner().get("x-failure-reason"),
             Some(&AMQPValue::LongString("unreadable".into())),
         );
+    }
+
+    #[tokio::test]
+    async fn message_is_moved_after_five_failed_attempts() {
+        let (_container, connection) = start_rabbitmq().await;
+        let channel = connection.create_channel().await.unwrap();
+        let retry_delay = Duration::from_millis(100);
+        declare_queues(&channel, retry_delay).await.unwrap();
+        channel
+            .basic_publish(
+                "".into(),
+                MAIN_QUEUE.into(),
+                BasicPublishOptions::default(),
+                b"message",
+                BasicProperties::default(),
+            )
+            .await
+            .unwrap();
+        let mut consumer = channel
+            .basic_consume(
+                MAIN_QUEUE.into(),
+                "test".into(),
+                BasicConsumeOptions::default(),
+                FieldTable::default(),
+            )
+            .await
+            .unwrap();
+
+        for _ in 0..MAX_FAILED_ATTEMPTS {
+            let delivery = next_delivery(&mut consumer).await;
+            retry_or_move_to_dead_letter_queue(&channel, &delivery, "database is down")
+                .await
+                .unwrap();
+        }
+
+        let moved = get_message(&channel, DEAD_LETTER_QUEUE).await;
+        assert_eq!(moved.data, b"message");
     }
 }
