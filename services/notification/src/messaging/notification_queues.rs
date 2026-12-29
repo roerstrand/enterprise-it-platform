@@ -68,11 +68,21 @@ fn read_rejection_count(delivery: &Delivery) -> Option<i64> {
         .as_long_long_int()
 }
 
+pub async fn move_to_dead_letter_queue(
+    channel: &Channel,
+    delivery: &Delivery,
+    reason: &str,
+) -> Result<(), lapin::Error> {
+    todo!()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use futures_util::StreamExt;
-    use lapin::options::{BasicConsumeOptions, BasicPublishOptions, BasicRejectOptions};
+    use lapin::options::{
+        BasicConsumeOptions, BasicGetOptions, BasicPublishOptions, BasicRejectOptions,
+    };
     use lapin::types::FieldTable;
     use lapin::{BasicProperties, Connection, ConnectionProperties, Consumer};
     use testcontainers_modules::rabbitmq::RabbitMq;
@@ -99,6 +109,15 @@ mod tests {
             .expect("no message within five seconds")
             .unwrap()
             .unwrap()
+    }
+
+    async fn get_message(channel: &Channel, queue: &str) -> Delivery {
+        channel
+            .basic_get(queue.into(), BasicGetOptions::default())
+            .await
+            .unwrap()
+            .expect("the queue is empty")
+            .delivery
     }
 
     #[tokio::test]
@@ -137,5 +156,38 @@ mod tests {
         }
 
         assert_eq!(failed_attempts, [0, 1, 2]);
+    }
+
+    #[tokio::test]
+    async fn moved_message_keeps_id_and_gets_failure_reason() {
+        let (_container, connection) = start_rabbitmq().await;
+        let channel = connection.create_channel().await.unwrap();
+        let retry_delay = Duration::from_millis(100);
+        declare_queues(&channel, retry_delay).await.unwrap();
+        channel
+            .basic_publish(
+                "".into(),
+                MAIN_QUEUE.into(),
+                BasicPublishOptions::default(),
+                b"message",
+                BasicProperties::default().with_message_id("event-1".into()),
+            )
+            .await
+            .unwrap();
+
+        let delivery = get_message(&channel, MAIN_QUEUE).await;
+
+        move_to_dead_letter_queue(&channel, &delivery, "unreadable")
+            .await
+            .unwrap();
+
+        let moved = get_message(&channel, DEAD_LETTER_QUEUE).await;
+        let headers = moved.properties.headers().as_ref().unwrap();
+        assert_eq!(moved.data, b"message");
+        assert_eq!(moved.properties.message_id(), &Some("event-1".into()));
+        assert_eq!(
+            headers.inner().get("x-failure-reason"),
+            Some(&AMQPValue::LongString("unreadable".into())),
+        );
     }
 }
