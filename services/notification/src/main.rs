@@ -7,19 +7,22 @@ use dal::notification_repository::NotificationRepository;
 use futures_util::StreamExt;
 use lapin::message::Delivery;
 use lapin::options::{
-    BasicAckOptions, BasicConsumeOptions, BasicRejectOptions, ExchangeDeclareOptions,
-    QueueBindOptions, QueueDeclareOptions,
+    BasicAckOptions, BasicConsumeOptions, ExchangeDeclareOptions, QueueBindOptions,
 };
 use lapin::types::FieldTable;
 use lapin::{Connection, ConnectionProperties, ExchangeKind};
+use messaging::notification_queues::{
+    MAIN_QUEUE, declare_queues, move_to_dead_letter_queue, retry_or_move_to_dead_letter_queue,
+};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::types::Uuid;
 use std::env;
 use std::error::Error;
+use std::time::Duration;
 
 const EXCHANGE: &str = "cmdb_events";
 const ROUTING_KEY: &str = "ci.created";
-const QUEUE: &str = "notification_service.ci_created";
+const RETRY_DELAY: Duration = Duration::from_secs(30);
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -48,20 +51,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
         )
         .await?;
 
-    channel
-        .queue_declare(
-            QUEUE.into(),
-            QueueDeclareOptions {
-                durable: true,
-                ..Default::default()
-            },
-            FieldTable::default(),
-        )
-        .await?;
+    declare_queues(&channel, RETRY_DELAY).await?;
 
     channel
         .queue_bind(
-            QUEUE.into(),
+            MAIN_QUEUE.into(),
             EXCHANGE.into(),
             ROUTING_KEY.into(),
             QueueBindOptions::default(),
@@ -69,11 +63,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
         )
         .await?;
 
-    println!("Queue {QUEUE} is ready");
+    println!("Queue {MAIN_QUEUE} is ready");
 
     let mut consumer = channel
         .basic_consume(
-            QUEUE.into(),
+            MAIN_QUEUE.into(),
             "notification-service".into(),
             BasicConsumeOptions::default(),
             FieldTable::default(),
@@ -84,31 +78,37 @@ async fn main() -> Result<(), Box<dyn Error>> {
         let delivery = delivery?;
         let Some(event_id) = read_event_id(&delivery) else {
             eprintln!("Rejected message without a valid event ID");
-            delivery
-                .reject(BasicRejectOptions { requeue: false })
-                .await?;
+            move_to_dead_letter_queue(&channel, &delivery, "missing or invalid event ID").await?;
             continue;
         };
         match ConfigurationItemCreatedEvent::from_json(&delivery.data) {
             Ok(event) => {
                 let text = event.notification_text();
 
-                if notification_repository.save(event_id, &text).await? {
-                    println!("Saved: {text}");
-                } else {
-                    println!("Skipped duplicate: {text}");
+                let result = notification_repository.save(event_id, &text).await;
+                match result {
+                    Ok(is_new) => {
+                        if is_new {
+                            println!("Saved: {text}");
+                        } else {
+                            println!("Skipped duplicate: {text}");
+                        }
+                        delivery.ack(BasicAckOptions::default()).await?;
+                    }
+                    Err(error) => {
+                        eprintln!("Failed to save: {error}");
+                        let reason = error.to_string();
+                        retry_or_move_to_dead_letter_queue(&channel, &delivery, &reason).await?;
+                    }
                 }
-                delivery.ack(BasicAckOptions::default()).await?;
             }
             Err(error) => {
                 eprintln!("Rejected unreadable message: {error}");
-                delivery
-                    .reject(BasicRejectOptions { requeue: false })
-                    .await?;
+                let reason = error.to_string();
+                move_to_dead_letter_queue(&channel, &delivery, &reason).await?;
             }
         }
     }
-
     Ok(())
 }
 
