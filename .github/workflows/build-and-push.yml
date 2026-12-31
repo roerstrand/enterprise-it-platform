@@ -29,6 +29,8 @@ jobs:
             dockerfile: gateway/Dockerfile
           - name: change-service
             dockerfile: services/change/Dockerfile
+          - name: notification-service
+            dockerfile: services/notification/Dockerfile
 
     steps:
       - uses: actions/checkout@v4 # hämtar repot in i runnern

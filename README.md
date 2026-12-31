@@ -209,8 +209,8 @@ All four run in GitHub Actions on every pull request and on every push to `main`
 Nothing is running in Azure by default. The resources are removed with `terraform destroy` between sessions to avoid cost.
 
 - **In Terraform:** the resource group, Azure Container Registry, and an identity for GitHub Actions that needs no stored secrets (ARD-0019).
-- **In GitHub Actions:** all six service images are built on every push to `main`. They are pushed to the registry only when the variable `ACR_ENABLED` is `true`. Terraform creates that variable and the `AZURE_*` variables, and uses the login from `gh auth login`.
-- **Not in Terraform:** the AKS cluster and its access to the registry. The manifests in `k8s/` target a local Docker Desktop cluster and use local images.
+- **In GitHub Actions:** all seven service images are built on every push to `main`. They are pushed to the registry only when the variable `ACR_ENABLED` is `true`. Terraform creates that variable and the `AZURE_*` variables, and uses the login from `gh auth login`.
+- **Not in Terraform:** the AKS cluster and its access to the registry. The manifests in `k8s/` target a local Docker Desktop cluster and use local images. For example, the Notification Service is built with `docker build -f services/notification/Dockerfile -t notification-service:local .` and started with `kubectl apply -f k8s/notification-service.yaml`.
 
 ## Known limitations
 
