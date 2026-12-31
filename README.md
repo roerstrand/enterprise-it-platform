@@ -73,13 +73,13 @@ flowchart LR
 
 The five gRPC services store their data in one PostgreSQL database. The CMDB, Incident and Change services also record events in the Audit Service, which is left out of the diagram.
 
-- **Notification Service (in progress):** a Rust service that reads `ci.created` events from RabbitMQ and stores one notification per event in its own schema (ARD-0023, ARD-0024). Notifications are not shown in the client yet.
+- **Notification Service (in progress):** a Rust service that reads `ci.created` events from RabbitMQ and stores one notification per event in its own schema (ARD-0023, ARD-0024). A failed event is tried again after 30 seconds, and moves to a dead-letter queue after five failed attempts (ARD-0028). Notifications are not shown in the client yet.
 - **Contracts:** all calls between services use gRPC, with shared `.proto` files. The FastAPI gateway is the only HTTP entry point for the client (ARD-0005).
 - **Layers:** each service gets its own folder with a gRPC layer, a business layer (BLL) and a data layer (DAL) (ARD-0029). `tests/test_layer_dependencies.py` fails if a Python layer imports one above it, or if a service imports another service.
 - **Access:** JWT login with the roles admin, operator and viewer, checked on the server for each endpoint. The client only hides what a role cannot use (ARD-0006, ARD-0016).
 - **Incident lifecycle:** strictly forward, open → in progress → resolved → closed (ARD-0017).
 - **Audit:** an append-only log shared by the Python and C# services (ARD-0018).
-- **Failures:** Redis and RabbitMQ are optional at runtime. An outage never fails a change that is already saved (ARD-0013, ARD-0014, ARD-0015).
+- **Failures:** Redis and RabbitMQ are optional at runtime. An outage never fails a change that is already saved (ARD-0013, ARD-0014, ARD-0015). The Notification Service keeps running if the database goes down, and saves the event at a later attempt.
 - **Observability:** Prometheus metrics from the gateway and the Python services, found through the Kubernetes API in the cluster (ARD-0027), and OpenTelemetry traces of the calls between the Python services in Jaeger (ARD-0008).
 - **Client:** Angular 21 with Material, light and dark theme (ARD-0025), and WCAG 2.2 level AAA as the accessibility target (ARD-0026).
 
@@ -179,6 +179,8 @@ Requires Docker, [uv](https://docs.astral.sh/uv/), .NET 10 with `dotnet-ef`, and
    cargo run
    ```
 
+   If it stops with `PRECONDITION_FAILED`, the main queue was created by an older version. Delete it once with `docker exec enterprise-it-rabbitmq rabbitmqctl delete_queue notification_service.ci_created` and start again. Unread events in the queue are lost.
+
 5. Optional: add sample data with `uv run python -m scripts.seed_demo_data`. **It empties the tables first.** The script lists the test users and their password.
 
 6. Start the client and open `http://localhost:4200`:
@@ -214,6 +216,7 @@ Nothing is running in Azure by default. The resources are removed with `terrafor
 
 - The services share one PostgreSQL instance, and the Python services share one schema.
 - RabbitMQ events are published after the database commit, so an event can be lost if the broker is down at that moment. An outbox is decided but not built (ARD-0022).
+- Nothing monitors the dead-letter queue of the Notification Service. It has to be checked by hand in the RabbitMQ management page.
 - Role changes in the User Service are not recorded in the audit log.
 - Grafana starts without data sources or dashboards. The Change Service and the Notification Service have no metrics or traces yet, and traces do not include the gateway.
 - The Angular client has no production address for the gateway yet (`environment.prod.ts`).
